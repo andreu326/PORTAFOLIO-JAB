@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portafolio Taller de Intervención · Tomás Andreu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..600,0..100,0..1;1,9..144,400..600,0..100,0..1&family=Space+Grotesk:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   PORTAFOLIO TALLER DE INTERVENCIÓN — Tomás Andreu
+   Concepto: cuaderno de campo impreso, no sitio de agencia.
+   Fraunces manda en todo lo que se lee; Space Grotesk solo
+   aparece bajo 13px, en folios, fechas y datos de ficha.
+   ============================================================ */
+
+:root{
+  --papel:#EFEAE0;
+  --tinta:#171614;
+  --pizarra:#2E4049;
+  --greda:#C9BCA6;
+  --bermellon:#A93B22;
+
+  --serif:"Fraunces","Iowan Old Style",Georgia,serif;
+  --sans:"Space Grotesk","Helvetica Neue",system-ui,sans-serif;
+
+  --mg-izq:clamp(28px,7vw,132px);
+  --mg-der:clamp(20px,4vw,64px);
+
+  --r:clamp(330px,46vw,880px);
+  --card:clamp(84px,10.5vw,168px);
+  --top-gap:-4vh;
+
+  --e-out:cubic-bezier(0.23,1,0.32,1);
+  --e-decel:cubic-bezier(0.16,0.84,0.30,1);
+  --e-emphasis:cubic-bezier(0.32,0.72,0,1);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--papel);
+  color:var(--tinta);
+  font-family:var(--serif);
+  font-variation-settings:"opsz" 16,"SOFT" 20,"WONK" 0;
+  font-kerning:normal;
+  font-variant-ligatures:common-ligatures;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* grano de papel — capa fija, nunca dentro de algo con scroll */
+body::after{
+  content:"";position:fixed;inset:0;z-index:60;pointer-events:none;
+  opacity:.055;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- tipografía ---------- */
+h1{
+  font-size:clamp(2.75rem,7.4vw,5.5rem);line-height:.98;letter-spacing:-.018em;
+  font-weight:400;font-variation-settings:"opsz" 120,"SOFT" 24,"WONK" 1;
+  margin:0 0 .35em;text-wrap:balance;
+}
+h1 em{font-style:italic;letter-spacing:-.004em;font-variation-settings:"opsz" 120,"SOFT" 60,"WONK" 1}
+h2{
+  font-size:clamp(1.6rem,2.9vw,2.5rem);line-height:1.1;letter-spacing:-.012em;
+  font-weight:400;font-variation-settings:"opsz" 48,"SOFT" 20,"WONK" 1;margin:0 0 .5em;
+}
+h3{
+  font-size:1.2rem;line-height:1.2;letter-spacing:-.006em;font-weight:500;
+  font-variation-settings:"opsz" 20,"SOFT" 20,"WONK" 0;margin:0 0 .45em;
+}
+p{font-size:1.0625rem;line-height:1.62;letter-spacing:.002em;max-width:62ch;margin:0 0 1em}
+.lede{font-size:1.1875rem;line-height:1.55;max-width:52ch;color:var(--pizarra)}
+
+/* Space Grotesk vive únicamente acá abajo */
+.folio,.ficha dt,.ficha dd,.num,.creditos{
+  font-family:var(--sans);font-weight:500;font-size:.75rem;line-height:1.35;
+  letter-spacing:.045em;font-variant-numeric:tabular-nums;
+}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:100svh;overflow:hidden;isolation:isolate}
+
+.wheel-wrap{
+  position:absolute;left:50%;top:calc(var(--top-gap) + var(--r));
+  width:calc(var(--r)*2);height:calc(var(--r)*2);
+  transform:translate(-50%,-50%);
+  z-index:0;pointer-events:auto;touch-action:none;cursor:grab;
+  contain:layout paint;
+  animation:wheel-in 1100ms var(--e-decel) 60ms both;
+}
+.wheel-wrap:active{cursor:grabbing}
+.wheel-wrap *{user-select:none;-webkit-user-drag:none}
+@keyframes wheel-in{
+  from{transform:translate(-50%,-50%) rotate(-26deg) scale(.94)}
+  to{transform:translate(-50%,-50%) rotate(0deg) scale(1)}
+}
+.wheel{position:absolute;inset:0;will-change:transform}
+
+.card{
+  --s:1;--tilt:0deg;--a:0deg;
+  position:absolute;left:50%;top:50%;
+  width:var(--card);height:calc(var(--card)*1.2);
+  margin-left:calc(var(--card)/-2);margin-top:calc(var(--card)*1.2/-2);
+  transform:rotate(var(--a)) translateY(calc(var(--r)*-1)) rotate(var(--tilt)) scale(var(--s));
+  border-radius:0;background:var(--pizarra);box-shadow:none;
+  outline:1px solid rgba(23,22,20,.14);
+  overflow:hidden;contain:paint;
+  clip-path:inset(0 0 100% 0);opacity:.001;
+  animation:card-in 520ms var(--e-out) var(--d,0ms) both;
+  transition:transform 200ms var(--e-out),filter 200ms ease;
+}
+@keyframes card-in{
+  from{clip-path:inset(0 0 100% 0);opacity:.001}
+  to{clip-path:inset(0 0 0 0);opacity:1}
+}
+.card img{
+  width:100%;height:100%;object-fit:cover;display:block;
+  filter:grayscale(1) contrast(1.14) brightness(1.03);
+  mix-blend-mode:screen;opacity:.94;transform:scale(1.06);
+  transition:filter 260ms ease,transform 300ms var(--e-out);
+}
+.card::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:var(--greda);mix-blend-mode:multiply;opacity:.52;
+  transition:opacity .5s var(--e-out);
+}
+
+@media (hover:hover) and (pointer:fine){
+  .wheel:has(.card:hover) .card:hover{--s:1.07;z-index:3}
+  .wheel:has(.card:hover) .card:hover img{transform:scale(1)}
+  .wheel:has(.card:hover) .card:hover::after{opacity:.16}
+  .wheel:has(.card:hover) .card:not(:hover){--s:.97;filter:saturate(.45) opacity(.72)}
+  .card:not(:hover){transition:transform 280ms var(--e-decel),filter 300ms ease}
+}
+
+.veil{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(56% 44% at 50% 60%, rgba(239,234,224,.97) 0%, rgba(239,234,224,.88) 46%, rgba(239,234,224,0) 74%),
+    linear-gradient(to bottom, rgba(239,234,224,0) 52%, rgba(239,234,224,.94) 94%);
+}
+
+/* folio vertical en el lomo del cuaderno */
+.folio-v{
+  position:absolute;left:clamp(10px,2.2vw,42px);bottom:12vh;z-index:3;
+  writing-mode:vertical-rl;transform:rotate(180deg);
+  font-family:var(--sans);font-weight:500;font-size:.72rem;letter-spacing:.14em;
+  color:var(--pizarra);margin:0;pointer-events:none;
+  animation:rise 520ms var(--e-out) 700ms both;
+}
+
+/* ---------- contenido del hero, fuera del eje ---------- */
+.content{
+  position:relative;z-index:2;pointer-events:none;
+  display:grid;grid-template-columns:repeat(12,1fr);
+  gap:0 clamp(16px,1.6vw,28px);
+  padding:calc(var(--top-gap) + var(--r)*.62) var(--mg-der) 0 var(--mg-izq);
+  text-align:left;
+}
+.content > *{pointer-events:auto}
+.folio{grid-column:2/span 8;color:var(--pizarra);margin:0 0 26px;animation:rise 520ms var(--e-out) 120ms both}
+h1{grid-column:2/span 8;animation:rise 760ms var(--e-emphasis) 200ms both}
+.firma{
+  grid-column:2/span 8;margin:0 0 22px;font-size:1.0625rem;
+  animation:rise 520ms var(--e-out) 280ms both;
+}
+.firma b{font-weight:500}
+.firma span{color:var(--pizarra);font-style:italic}
+.lede{grid-column:3/span 5;margin-bottom:30px;animation:rise 560ms var(--e-out) 320ms both}
+.cta-wrap{grid-column:3/span 5;pointer-events:none;padding-bottom:clamp(70px,12vh,140px);animation:rise 520ms var(--e-out) 420ms both}
+
+.cta{
+  pointer-events:auto;display:inline-block;border-radius:0;background:none;padding:0 0 6px;
+  color:var(--tinta);text-decoration:none;font-family:var(--serif);font-size:1.0625rem;
+  border-bottom:1px solid var(--tinta);
+  transition:border-color .35s var(--e-out),color .35s var(--e-out);
+}
+.cta:hover{color:var(--bermellon);border-bottom-color:var(--bermellon);border-bottom-width:2px;padding-bottom:5px}
+
+@keyframes rise{
+  from{opacity:0;transform:translate3d(0,14px,0);filter:blur(6px)}
+  to{opacity:1;transform:translate3d(0,0,0);filter:blur(0)}
+}
+
+/* ---------- proceso: bloque grande + ficha que acredita ---------- */
+.proceso{
+  padding:clamp(88px,12vh,180px) var(--mg-der) clamp(88px,12vh,180px) var(--mg-izq);
+  display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(16px,1.6vw,28px);
+  border-top:1px solid var(--greda);
+}
+.proyecto{grid-column:2/span 6}
+.proyecto .num{color:var(--bermellon);display:block;margin-bottom:14px}
+.proyecto p{color:var(--pizarra)}
+
+.ficha{grid-column:9/span 3;margin:0;align-self:start;border-top:2px solid var(--tinta);padding-top:14px}
+.ficha div{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--greda)}
+.ficha dt{color:var(--pizarra);flex:0 0 42%;margin:0}
+.ficha dd{margin:0;flex:1;color:var(--tinta)}
+
+.etapas{
+  grid-column:2/span 10;margin-top:clamp(56px,8vh,110px);
+  display:grid;grid-template-columns:5fr 4fr 3fr;gap:clamp(20px,3vw,52px);
+}
+.etapa{border-top:1px solid var(--greda);padding-top:16px}
+.etapa .num{color:var(--bermellon);display:block;margin-bottom:12px}
+.etapa p{font-size:1rem;color:var(--pizarra);max-width:38ch}
+
+footer{
+  padding:34px var(--mg-der) 44px var(--mg-izq);border-top:1px solid var(--greda);
+}
+.creditos{color:var(--pizarra);margin:0;max-width:none}
+
+/* ---------- responsive ---------- */
+@media (max-width:900px){
+  .lede,.cta-wrap{grid-column:2/span 9}
+  .proyecto{grid-column:2/span 10}
+  .ficha{grid-column:2/span 10;margin-top:44px}
+  .etapas{grid-template-columns:1fr;gap:30px}
+}
+@media (max-width:640px){
+  :root{--r:clamp(300px,88vw,520px);--card:clamp(70px,20vw,110px);--top-gap:-2vh}
+  .content{padding-left:24px;padding-right:20px}
+  .content > *,h1{grid-column:1/span 12 !important}
+  .folio-v{display:none}
+  .proceso{padding-left:24px;padding-right:20px}
+  .proyecto,.ficha,.etapas{grid-column:1/span 12}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .wheel-wrap,.card,.folio,h1,.firma,.lede,.cta-wrap,.folio-v{animation:none !important}
+  .card{clip-path:inset(0 0 0 0);opacity:1}
+  .card,.card img{transition:filter 200ms ease}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<main class="hero">
+  <div class="wheel-wrap" id="wrap"><div class="wheel" id="wheel"></div></div>
+  <div class="veil"></div>
+  <p class="folio-v">Escuela de Trabajo Social · UC</p>
+
+  <div class="content">
+    <p class="folio">Escuela de Trabajo Social UC · Práctica en [CENTRO], [COMUNA], [2025]</p>
+    <h1>Portafolio<br><em>Taller de Intervención</em></h1>
+    <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+    <p class="lede">Estuve [X] meses en [CENTRO], en [COMUNA]. Acá está lo que hice: el diagnóstico que levantamos con el equipo, la intervención que alcanzamos a implementar y lo que no resultó como estaba planificado.</p>
+    <div class="cta-wrap"><a class="cta" href="#proceso">Partir por el diagnóstico</a></div>
+  </div>
+</main>
+
+<section class="proceso" id="proceso">
+  <div class="proyecto">
+    <span class="num">01 · El proyecto</span>
+    <h2>[NOMBRE REAL DEL PROYECTO]</h2>
+    <p>[Una o dos frases sobre qué se hizo en terreno: con quiénes, con qué recursos y en cuántas sesiones. Un dato concreto acá vale más que cualquier declaración de intenciones.]</p>
+  </div>
+
+  <dl class="ficha">
+    <div><dt>Centro</dt><dd>[CENTRO]</dd></div>
+    <div><dt>Comuna</dt><dd>[COMUNA]</dd></div>
+    <div><dt>Periodo</dt><dd>[MES]–[MES] 2025</dd></div>
+    <div><dt>Horas</dt><dd>[000]</dd></div>
+    <div><dt>Supervisora</dt><dd>[NOMBRE]</dd></div>
+  </dl>
+
+  <div class="etapas">
+    <div class="etapa">
+      <span class="num">01</span>
+      <h3>Diagnóstico</h3>
+      <p>[X] semanas de observación y entrevistas antes de proponer nada. Qué encontré y qué supuestos míos se cayeron.</p>
+    </div>
+    <div class="etapa">
+      <span class="num">02</span>
+      <h3>La intervención</h3>
+      <p>Qué se hizo, con quiénes y con qué recursos reales.</p>
+    </div>
+    <div class="etapa">
+      <span class="num">03</span>
+      <h3>Qué quedó</h3>
+      <p>Resultados, lo que no se pudo sostener y las decisiones que hoy tomaría distinto.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p class="creditos">Tomás Andreu · Escuela de Trabajo Social, Pontificia Universidad Católica de Chile · [2025]</p>
+</footer>
+
+<script>
+/* ------------------------------------------------------------------
+   Imágenes de la rueda.
+   Para usar las tuyas: reemplaza cada string por "img/nombre.jpg".
+   Puedes poner más o menos: se reparten solas en el círculo.
+------------------------------------------------------------------ */
+const IMAGES = Array.from({length:18}, (_,i) =>
+  `https://picsum.photos/seed/tsl-${String(i+1).padStart(2,"0")}/500/620`);
+
+const wheel = document.getElementById("wheel");
+const wrap  = document.getElementById("wrap");
+const step  = 360 / IMAGES.length;
+
+IMAGES.forEach((src, i) => {
+  const card = document.createElement("figure");
+  card.className = "card";
+  card.style.margin = "0";
+  card.style.setProperty("--a", `${i * step}deg`);
+  card.style.setProperty("--tilt", `${(i % 3 - 1) * 1.5}deg`);
+  // stagger radial: entra desde la cima del arco hacia los dos extremos
+  const fromTop = Math.min(i * step, 360 - i * step);
+  card.style.setProperty("--d", `${140 + fromTop * 2.4}ms`);
+
+  const img = new Image();
+  img.src = src; img.alt = "";
+  img.loading = i < 8 ? "eager" : "lazy";
+  img.decoding = "async";
+  card.appendChild(img);
+  wheel.appendChild(card);
+});
+
+/* ------------------------------------------------------------------
+   Rueda: un solo transform por frame sobre .wheel.
+   Las 18 fotos viajan gratis como hijas de esa capa.
+------------------------------------------------------------------ */
+const CRUISE = 360 / 90;                       // 4 °/s
+const S = { angle:0, vel:CRUISE, target:CRUISE, dragging:false, scrollBoost:0, sink:0 };
+let last = performance.now(), raf = 0;
+
+let lastY = window.scrollY, pending = false;
+const K = innerWidth < 640 ? 0.45 : 0.9;
+addEventListener("scroll", () => { pending = true; }, { passive:true });
+
+function frame(now){
+  const dt = Math.min((now - last) / 1000, 0.05);
+  last = now;
+
+  if (pending){
+    pending = false;
+    const y = scrollY, dy = y - lastY; lastY = y;
+    S.scrollBoost = Math.max(-260, Math.min(260, S.scrollBoost + dy * K));
+    S.sink        = Math.max(-14,  Math.min(14,  S.sink + dy * 0.06));
+  }
+
+  if (!S.dragging){
+    const k = 1 - Math.pow(0.9, dt);           // asentamiento ~2s, igual a 60 y 120Hz
+    S.vel += (S.target + S.scrollBoost - S.vel) * k;
+    S.angle += S.vel * dt;
+  }
+  S.angle = ((S.angle % 360) + 360) % 360;     // sin drift en sesiones largas
+  S.scrollBoost *= Math.pow(0.06, dt);
+  S.sink        *= Math.pow(0.06, dt);
+
+  wheel.style.transform =
+    `translate3d(0, ${S.sink.toFixed(2)}px, 0) rotate(${S.angle.toFixed(3)}deg)`;
+  raf = requestAnimationFrame(frame);
+}
+raf = requestAnimationFrame(frame);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) cancelAnimationFrame(raf);
+  else { last = performance.now(); raf = requestAnimationFrame(frame); }
+});
+
+/* hover sobre una foto: desacelera, no corta en seco */
+wheel.addEventListener("pointerover", e => { if (e.target.closest(".card")) S.target = 0; });
+wheel.addEventListener("pointerout",  e => { if (e.target.closest(".card")) S.target = CRUISE; });
+wrap.addEventListener("pointerleave", () => { S.target = RM.matches ? 0 : CRUISE; });
+
+/* ---------- arrastre con inercia ---------- */
+let cx = 0, cy = 0, prevA = 0, activeId = null;
+const samples = [], WINDOW = 90;
+const pointerAngle = (x, y) => Math.atan2(y - cy, x - cx) * 180 / Math.PI;
+
+wrap.addEventListener("pointerdown", e => {
+  if (activeId !== null) return;
+  activeId = e.pointerId;
+  wrap.setPointerCapture(e.pointerId);
+  const r = wrap.getBoundingClientRect();
+  cx = r.left + r.width/2; cy = r.top + r.height/2;
+  prevA = pointerAngle(e.clientX, e.clientY);
+  S.dragging = true;
+  samples.length = 0; samples.push({ t:e.timeStamp, a:0 });
+});
+
+wrap.addEventListener("pointermove", e => {
+  if (e.pointerId !== activeId) return;
+  const a = pointerAngle(e.clientX, e.clientY);
+  let d = a - prevA;
+  if (d >  180) d -= 360;
+  if (d < -180) d += 360;
+  prevA = a;
+  S.angle += d;
+  const acc = (samples.length ? samples[samples.length-1].a : 0) + d;
+  samples.push({ t:e.timeStamp, a:acc });
+  while (samples.length > 2 && e.timeStamp - samples[0].t > WINDOW) samples.shift();
+});
+
+function endDrag(e){
+  if (e.pointerId !== activeId) return;
+  activeId = null; S.dragging = false;
+  const f = samples[0], l = samples[samples.length-1];
+  const dt = (l.t - f.t) / 1000;
+  let v = dt > 0.008 ? (l.a - f.a) / dt : 0;
+  v = Math.max(-3600, Math.min(3600, v));
+  S.vel = Math.abs(v) < 15 ? CRUISE : v;       // la fricción lo devuelve solo a crucero
+}
+wrap.addEventListener("pointerup", endDrag);
+wrap.addEventListener("pointercancel", endDrag);
+
+/* ---------- movimiento reducido ---------- */
+const RM = matchMedia("(prefers-reduced-motion: reduce)");
+const applyRM = () => {
+  S.target = RM.matches ? 0 : CRUISE;
+  if (RM.matches){ S.scrollBoost = 0; S.sink = 0; }
+};
+RM.addEventListener("change", applyRM); applyRM();
+</script>
+</body>
+</html>

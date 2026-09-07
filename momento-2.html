@@ -1,0 +1,1844 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portafolio Taller de Intervención · Tomás Andreu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#141414;
+  --muted:#6b6b6b;
+  --bg:#ffffff;
+
+  --r:clamp(330px,46vw,880px);      /* radio del círculo */
+  --card:clamp(84px,10.5vw,168px);  /* ancho de cada foto */
+  --top-gap:3vh;                    /* aire sobre el arco */
+
+  /* curvas: una entrada, un movimiento en pantalla, una superficie grande */
+  --ease-out:cubic-bezier(0.23,1,0.32,1);      /* entradas y salidas */
+  --ease-in-out:cubic-bezier(0.77,0,0.175,1);  /* algo que se desplaza en pantalla */
+  --ease-drawer:cubic-bezier(0.32,0.72,0,1);   /* superficies grandes, curva iOS */
+  --e-out:cubic-bezier(0.23,1,0.32,1);         /* alias heredado */
+  --e-in-out:cubic-bezier(0.77,0,0.175,1);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Work Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-kerning:normal;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:clip;
+}
+
+/* ================= portada ================= */
+.hero{
+  position:sticky;
+  top:0;
+  z-index:1;
+  height:100svh;
+  overflow:hidden;
+  isolation:isolate;
+  background:var(--bg);
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+/* la perspectiva vive acá y no en el hero: sticky + perspective
+   se llevan mal en Chrome y dejan de pintar la capa */
+.escena3d{
+  position:absolute;
+  inset:0;
+  perspective:1300px;
+  perspective-origin:50% 50%;
+  transform-style:preserve-3d;
+  pointer-events:none;
+}
+
+.wheel-wrap{
+  position:absolute;
+  left:50%;
+  top:calc(var(--top-gap) + var(--r));
+  width:calc(var(--r) * 2);
+  height:calc(var(--r) * 2);
+  transform:translate(-50%,-50%);
+  transform-style:preserve-3d;
+}
+.wheel{
+  position:absolute;
+  inset:0;
+  transform-style:preserve-3d;
+  transform-origin:50% 50%;
+  will-change:transform;
+}
+/* la portada se arma escalonada: nada aparece de golpe */
+.wheel.listo .card img{opacity:1;filter:blur(0)}
+
+.card{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:var(--card);
+  height:calc(var(--card) * 1.45);
+  margin:calc(var(--card) * 1.45 / -2) 0 0 calc(var(--card) / -2);
+  overflow:hidden;
+  background:#f2f0ec;
+  backface-visibility:visible;
+  pointer-events:auto;
+}
+.card img{
+  -webkit-user-drag:none;
+  opacity:0;
+  filter:blur(7px);
+  transition:opacity 520ms var(--ease-out) var(--d,0ms),
+             filter 660ms var(--ease-out) var(--d,0ms);
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+/* rótulo de sección: editorial, y sólo legible en la cara que mira a cámara */
+.card figcaption{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  padding:calc(64px / var(--esc,1)) calc(20px / var(--esc,1)) calc(22px / var(--esc,1));
+  color:#fff;
+  text-align:left;
+  opacity:0;
+  pointer-events:none;
+  background:linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.42) 45%, rgba(0,0,0,0) 100%);
+}
+.card figcaption .num{
+  display:block;
+  font-family:"Work Sans",sans-serif;
+  font-size:calc(11px / var(--esc,1));
+  font-weight:500;
+  letter-spacing:.22em;
+  opacity:.75;
+  margin-bottom:calc(9px / var(--esc,1));
+}
+.card figcaption .num::after{
+  content:"";
+  display:block;
+  width:calc(26px / var(--esc,1));
+  height:1px;
+  background:currentColor;
+  opacity:.5;
+  margin-top:calc(7px / var(--esc,1));
+}
+.card figcaption .tit{
+  display:block;
+  font-family:"Young Serif",Georgia,serif;
+  font-size:calc(var(--rot-tit,23px) / var(--esc,1));
+  line-height:1.1;
+  letter-spacing:-.015em;
+  text-wrap:balance;
+  hyphens:auto;
+  overflow-wrap:break-word;
+}
+
+.veil{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  opacity:1;
+  background:
+    radial-gradient(58% 46% at 50% 50%, rgba(255,255,255,.96) 0%, rgba(255,255,255,.88) 45%, rgba(255,255,255,0) 72%),
+    linear-gradient(to bottom, rgba(255,255,255,0) 55%, rgba(255,255,255,.9) 92%);
+}
+
+/* ---------- bloque de texto: centrado de verdad ---------- */
+.content{
+  position:absolute;
+  left:50%;
+  top:52%;
+  transform:translate(-50%,-50%);
+  width:min(820px,92vw);
+  z-index:2;
+  text-align:center;
+  pointer-events:none;
+}
+.content > *{pointer-events:var(--txt-pe,auto)}
+
+.eyebrow{
+  font-weight:500;
+  font-size:.75rem;
+  letter-spacing:.045em;
+  color:var(--muted);
+  margin:0 0 22px;
+}
+h1{
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;
+  font-size:clamp(2.1rem,5.2vw,3.7rem);
+  line-height:1;
+  letter-spacing:-.022em;
+  margin:0 0 16px;
+}
+h1 em{
+  display:block;
+  font-style:normal;
+  font-size:1.42em;
+  line-height:.98;
+  letter-spacing:-.032em;
+  margin-top:.06em;
+}
+.firma{margin:0 0 20px;font-size:1.0625rem}
+.firma b{font-weight:500}
+.firma span{color:var(--muted)}
+.firma span::before{content:"· "}
+.lede{
+  max-width:52ch;
+  margin:0 auto 30px;
+  color:var(--muted);
+  font-size:1.0625rem;
+  line-height:1.62;
+}
+.cta{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  background:var(--ink);
+  color:#fff;
+  text-decoration:none;
+  font-size:.9rem;
+  font-weight:500;
+  letter-spacing:.01em;
+  padding:15px 26px;
+  border-radius:999px;
+  transition:transform 160ms var(--e-out),background-color 160ms ease;
+}
+.cta svg{transition:transform 200ms var(--e-out)}
+@media (hover:hover) and (pointer:fine){
+  .cta:hover{background:#2b2b2b}
+  .cta:hover svg{transform:translateX(4px)}
+}
+.cta:active{transform:scale(.97)}
+
+.controles{
+  position:absolute;
+  left:50%;
+  bottom:clamp(24px,5vh,54px);
+  transform:translateX(-50%);
+  z-index:4;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:16px;
+  opacity:0;
+}
+.indice{
+  margin:0;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  pointer-events:none;
+  white-space:nowrap;
+}
+.indice .actual{
+  font-family:"Young Serif",Georgia,serif;
+  font-size:1.5rem;
+  line-height:1;
+}
+.indice .total{
+  font-size:.78rem;
+  letter-spacing:.12em;
+  color:var(--muted);
+}
+
+.senal{
+  position:absolute;
+  left:50%;
+  bottom:5vh;
+  transform:translateX(-50%);
+  z-index:3;
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  font-size:.72rem;
+  letter-spacing:.09em;
+  color:var(--muted);
+  opacity:1;
+  pointer-events:none;
+  white-space:nowrap;
+}
+.senal i{
+  display:block;
+  width:1px;
+  height:34px;
+  background:linear-gradient(to bottom, rgba(107,107,107,0) 0%, rgba(107,107,107,.85) 55%, rgba(107,107,107,0) 100%);
+  animation:hilo 2.4s cubic-bezier(0.77,0,0.175,1) infinite;
+  transform-origin:top;
+}
+@keyframes hilo{
+  0%   {transform:scaleY(.25) translateY(-6px);opacity:0}
+  35%  {transform:scaleY(1) translateY(0);opacity:1}
+  70%  {transform:scaleY(1) translateY(10px);opacity:1}
+  100% {transform:scaleY(.25) translateY(20px);opacity:0}
+}
+
+/* ---- controles de sección ---- */
+.flecha{
+  position:absolute;
+  top:45%;
+  z-index:4;
+  width:52px;
+  height:52px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(20,20,20,.14);
+  border-radius:999px;
+  background:rgba(255,255,255,.82);
+  backdrop-filter:blur(6px);
+  color:var(--ink);
+  cursor:pointer;
+  opacity:0;
+  transform:translateY(-50%);
+  transition:background-color 160ms ease,border-color 160ms ease,transform 160ms var(--e-out);
+}
+.flecha[hidden]{display:none}
+.flecha.izq{left:clamp(12px,3vw,40px)}
+.flecha.der{right:clamp(12px,3vw,40px)}
+@media (hover:hover) and (pointer:fine){
+  .flecha:hover{background:#fff;border-color:rgba(20,20,20,.3);transform:translateY(-50%) scale(1.06)}
+}
+.flecha:active{transform:translateY(-50%) scale(.94)}
+.flecha svg{width:16px;height:16px}
+
+.puntos{
+  display:flex;
+  gap:6px;
+  margin:0;
+  padding:0;
+  list-style:none;
+  opacity:0;
+}
+.puntos button{
+  width:22px;
+  height:22px;
+  padding:0;
+  border:0;
+  background:none;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+}
+.puntos button::after{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:999px;
+  background:var(--ink);
+  opacity:.22;
+  transition:opacity 160ms ease,transform 180ms var(--ease-out);
+}
+.puntos button:active::after{transform:scale(.86)}
+.puntos button[aria-current="true"]::after{opacity:1;transform:scale(1.5)}
+@media (hover:hover) and (pointer:fine){
+  .puntos button:hover::after{opacity:.6}
+}
+
+.pista{
+  margin:0;
+  font-size:.72rem;
+  letter-spacing:.08em;
+  color:var(--muted);
+  opacity:0;
+  pointer-events:none;
+  white-space:nowrap;
+}
+
+/* recorrido de scroll que impulsa la transformación */
+.scroll-space{position:relative;z-index:0;height:250svh}
+
+@media (max-width:640px){
+  :root{
+    --r:clamp(140px,42vw,290px);
+    --card:clamp(58px,15vw,92px);
+    --top-gap:6vh;
+  }
+  /* el anillo entero arriba, el texto debajo */
+  .content{
+    top:auto;
+    bottom:7vh;
+    transform:translate(-50%,0);
+    width:calc(100% - 40px);
+  }
+  h1{font-size:clamp(1.85rem,8.2vw,2.5rem)}
+  .eyebrow{font-size:.7rem;margin-bottom:16px}
+  .firma{font-size:.95rem;margin-bottom:16px;line-height:1.4}
+  .firma span{display:block}
+  .firma span::before{content:none}
+  .lede{font-size:.95rem;margin-bottom:24px;max-width:34ch}
+  .veil{
+    background:
+      radial-gradient(46% 26% at 50% 32%, rgba(255,255,255,.9) 0%, rgba(255,255,255,.5) 55%, rgba(255,255,255,0) 78%),
+      linear-gradient(to bottom, rgba(255,255,255,0) 58%, rgba(255,255,255,.88) 86%);
+  }
+  .scroll-space{height:220svh}
+  :root{--rot-tit:17px}
+  .flecha{width:42px;height:42px}
+  .flecha.izq{left:10px}
+  .flecha.der{right:10px}
+  .controles{gap:13px;bottom:clamp(20px,4vh,40px)}
+  .indice .actual{font-size:1.3rem}
+  .pista{font-size:.68rem}
+}
+
+
+/* ============ sala: panel blanco explorable ============ */
+.sala{
+  position:fixed;
+  inset:0;
+  z-index:50;
+  background:#fff;
+  clip-path:inset(0 0 0 0);
+  will-change:clip-path;
+  overflow:hidden;
+}
+.sala[hidden]{display:none}
+
+/* ciclorama: pared y piso sin costura */
+.sala::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(130% 66% at 50% 0%, #ffffff 0%, #fcfbfa 46%, #f6f4f2 74%, #eeece9 100%);
+}
+
+.salir{
+  position:absolute;
+  top:clamp(16px,3vh,30px);
+  right:clamp(16px,3vw,34px);
+  z-index:6;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:10px 17px 10px 13px;
+  border:1px solid rgba(20,20,20,.14);
+  border-radius:2px;
+  background:rgba(255,255,255,.9);
+  backdrop-filter:blur(8px);
+  color:var(--ink);
+  font-family:"Work Sans",sans-serif;
+  font-size:.78rem;
+  font-weight:500;
+  cursor:pointer;
+  transition:transform 160ms var(--e-out),border-color 160ms ease;
+}
+.salir:active{transform:scale(.97)}
+.sala :focus-visible,
+.flecha:focus-visible,
+.puntos button:focus-visible,
+.cta:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* --- tablero: la ventana por la que se mira el panel --- */
+.tablero{
+  transform-origin:50% 46%;
+  position:absolute;
+  inset:0;
+  z-index:2;
+  overflow:hidden;
+  cursor:grab;
+  touch-action:none;
+}
+.tablero:active{cursor:grabbing}
+.tablero.cerca{cursor:zoom-out}
+
+.panel{
+  position:absolute;
+  top:0;
+  left:0;
+  transform-origin:0 0;
+  will-change:transform;
+  transition:transform 520ms var(--ease-in-out);
+}
+.panel.suelto{transition:none}
+.panel *{user-select:none}
+
+/* --- encabezado del panel, arriba a la izquierda como en un plano --- */
+.panel .titulo{position:absolute;left:96px;top:88px;max-width:640px;transition:opacity 320ms ease}
+.panel .titulo .folio{
+  font-family:"Work Sans",sans-serif;
+  font-size:.68rem;
+  font-weight:500;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:0 0 12px;
+}
+.panel .titulo h2{
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;
+  font-size:2.6rem;
+  line-height:1.02;
+  letter-spacing:-.022em;
+  margin:0 0 6px;
+}
+.panel .titulo .en{
+  font-family:"Work Sans",sans-serif;
+  font-size:.82rem;
+  letter-spacing:.02em;
+  color:var(--muted);
+  margin:0 0 18px;
+}
+.panel .titulo p.bajada{
+  margin:0;
+  max-width:52ch;
+  font-size:.94rem;
+  line-height:1.62;
+  color:var(--muted);
+}
+
+/* --- eje de tiempo, hairlines exactos --- */
+.panel .mes{
+  transition:opacity 320ms ease;
+  position:absolute;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  white-space:nowrap;
+}
+.panel .mes b{
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;
+  font-size:1.5rem;
+  letter-spacing:-.01em;
+}
+.panel .mes i{
+  font-family:"Young Serif",Georgia,serif;
+  font-style:italic;
+  font-size:1rem;
+  color:#3c3a36;
+}
+.panel .eje{position:absolute;height:1px;background:rgba(20,18,15,.62)}
+.panel .nodo{
+  position:absolute;
+  width:7px;height:7px;
+  margin-left:-3.5px;
+  border-radius:50%;
+  background:#141414;
+}
+.panel .semana{
+  transition:opacity 320ms ease;
+  position:absolute;
+  transform:translateX(-50%);
+  text-align:center;
+  white-space:nowrap;
+}
+.panel .semana em{
+  display:block;
+  font-family:"Young Serif",Georgia,serif;
+  font-style:normal;
+  font-size:.86rem;
+  line-height:1;
+}
+.panel .semana span{
+  display:block;
+  font-family:"Work Sans",sans-serif;
+  font-size:.58rem;
+  letter-spacing:.08em;
+  color:var(--muted);
+  margin-top:4px;
+}
+.panel .semana.par em{color:#3c3a36}
+.panel .guia{position:absolute;width:1px;background:rgba(20,18,15,.07)}
+.panel .guia.fuerte{background:rgba(20,18,15,.14)}
+
+/* --- etapas --- */
+.panel .etapa{position:absolute;height:0;transition:opacity 320ms ease,filter 320ms ease}
+.panel .etapa .barra{position:absolute;left:0;right:0;top:0;height:1px;background:#141414}
+.panel .etapa .punto{
+  position:absolute;top:-3px;
+  width:7px;height:7px;
+  border-radius:50%;
+  background:#141414;
+}
+.panel .etapa .punto.ini{left:-3.5px}
+.panel .etapa .punto.fin{right:-3.5px}
+.panel .etapa .rotulo{position:absolute;left:0;bottom:11px;width:max-content;max-width:330px}
+.panel .etapa .rotulo b{
+  display:block;
+  font-family:"Work Sans",sans-serif;
+  font-size:.9rem;
+  font-weight:500;
+  line-height:1.25;
+  letter-spacing:-.004em;
+}
+.panel .etapa .rotulo span{
+  display:block;
+  font-family:"Work Sans",sans-serif;
+  font-size:.75rem;
+  line-height:1.4;
+  color:var(--muted);
+  margin-top:3px;
+}
+.panel .etapa .rotulo em{
+  display:block;
+  font-family:"Work Sans",sans-serif;
+  font-style:normal;
+  font-size:.64rem;
+  letter-spacing:.12em;
+  color:var(--muted);
+  margin-top:6px;
+}
+.panel .etapa.alFin .rotulo{left:auto;right:0;text-align:right}
+
+/* foto de la etapa, colgada bajo la línea */
+.panel .foto{
+  position:absolute;
+  left:0;
+  top:22px;
+  width:206px;
+  margin:0;
+}
+.panel .etapa.alFin .foto{left:auto;right:0}
+.panel .foto img{
+  display:block;
+  width:100%;
+  height:138px;
+  object-fit:cover;
+  background:#efedea;
+  transform:scale(1.015);
+  transition:transform 560ms var(--ease-out);
+}
+.panel .etapa.viva .foto img{transform:scale(1)}
+.panel .foto figcaption{
+  font-family:"Work Sans",sans-serif;
+  font-size:.66rem;
+  letter-spacing:.02em;
+  color:var(--muted);
+  margin-top:7px;
+}
+
+/* detalle: aparece sólo cuando la etapa está enfocada */
+.panel .detalle{
+  position:absolute;
+  left:226px;
+  top:22px;
+  width:290px;
+  pointer-events:none;
+}
+.panel .detalle p{
+  opacity:0;
+  transform:translateY(7px);
+  transition:opacity 260ms ease var(--d,0ms),
+             transform 320ms var(--ease-out) var(--d,0ms);
+}
+.panel .etapa.viva .detalle p{opacity:1;transform:translateY(0)}
+.panel .etapa.alFin .detalle{left:auto;right:226px;text-align:right}
+.panel .detalle p{
+  margin:0 0 9px;
+  padding-left:13px;
+  position:relative;
+  font-family:"Work Sans",sans-serif;
+  font-size:.8rem;
+  line-height:1.5;
+  color:#3c3a36;
+}
+.panel .etapa.alFin .detalle p{padding-left:0;padding-right:13px}
+.panel .detalle p::before{
+  content:"";
+  position:absolute;
+  left:0;
+  top:.62em;
+  width:5px;
+  height:1px;
+  background:rgba(20,18,15,.45);
+}
+.panel .etapa.alFin .detalle p::before{left:auto;right:0}
+
+/* al enfocar, el resto se retira de la vista */
+.panel.enfocando .etapa{opacity:.16;filter:blur(1.4px)}
+.panel.enfocando .etapa.viva{opacity:1;filter:none}
+.panel.enfocando .titulo,
+.panel.enfocando .nota,
+.panel.enfocando .semana,
+.panel.enfocando .mes{opacity:.28;transition:opacity 320ms ease}
+.panel .etapa.hito .barra{background:none}
+.panel .etapa.hito .punto{background:#A93B22;width:9px;height:9px;top:-4px}
+.panel .etapa.hito .rotulo b{color:#A93B22}
+.panel .etapa.tenue .barra,
+.panel .etapa.tenue .punto{background:rgba(20,18,15,.34)}
+
+/* --- notas sueltas en el espacio del panel --- */
+.nota{position:absolute;width:330px;transition:opacity 320ms ease}
+.nota h4{
+  font-family:"Work Sans",sans-serif;
+  font-size:.66rem;
+  font-weight:500;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:0 0 14px;
+  padding-bottom:10px;
+  border-bottom:1px solid rgba(20,18,15,.14);
+}
+.nota ul{margin:0;padding:0;list-style:none}
+.nota li{padding:10px 0;border-top:1px solid rgba(20,18,15,.07);font-size:.88rem;line-height:1.5}
+.nota li:first-child{border-top:0;padding-top:0}
+.nota b{font-weight:500}
+.nota span{color:var(--muted)}
+
+/* --- ayuda de navegación --- */
+.ayuda{
+  position:absolute;
+  left:50%;
+  bottom:clamp(16px,3.4vh,34px);
+  transform:translateX(-50%);
+  z-index:5;
+  margin:0;
+  padding:8px 16px;
+  border-radius:2px;
+  background:rgba(255,255,255,.86);
+  backdrop-filter:blur(6px);
+  font-family:"Work Sans",sans-serif;
+  font-size:.7rem;
+  letter-spacing:.08em;
+  color:var(--muted);
+  pointer-events:none;
+  white-space:nowrap;
+}
+
+@media (prefers-reduced-motion:reduce){
+  /* se conserva lo que ayuda a entender —opacidad y color— y se quita
+     todo lo que se desplaza o escala */
+  .cta svg{transition:none}
+  .cta{transition:background-color 160ms ease}
+  .cta:active{transform:none}
+  .senal i{animation:none;opacity:.55}
+  .card img{transition:opacity 260ms ease;filter:none}
+  .sala,.tablero{transition:opacity 200ms ease !important;transform:none !important}
+  .panel{transition:none !important}
+  .panel .detalle p{transition:opacity 200ms ease;transform:none}
+  .panel .foto img,
+  .panel .etapa.viva .foto img{transform:none;transition:none}
+  .flecha:active,.puntos button:active::after,.salir:active{transform:none}
+}
+</style>
+</head>
+<body>
+
+<main class="hero" id="hero">
+  <div class="escena3d">
+    <div class="wheel-wrap" aria-hidden="true">
+      <div class="wheel" id="wheel"></div>
+    </div>
+  </div>
+
+  <div class="veil"></div>
+
+  <div class="content" id="contenido">
+    <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+    <h1>Portafolio Taller de<em>Intervención</em></h1>
+    <p class="firma"><b>Tomás Andreu</b> <span>Estudiante de Trabajo Social</span></p>
+    <p class="lede">El registro del trabajo hecho en terreno durante el taller y de las decisiones que fueron dando forma a la intervención.</p>
+    <a class="cta" href="#">
+      Explorar el portafolio
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg>
+    </a>
+  </div>
+
+  <p class="senal" id="senal">Desliza para entrar<i></i></p>
+  <button class="flecha izq" id="flechaIzq" type="button" aria-label="Sección anterior" hidden>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+  </button>
+  <button class="flecha der" id="flechaDer" type="button" aria-label="Sección siguiente" hidden>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+  </button>
+  <div class="controles" id="controles">
+    <p class="indice" id="indice"><span class="actual" id="indiceActual">01</span><span class="total" id="indiceTotal">/ 08</span></p>
+    <ul class="puntos" id="puntos"></ul>
+    <p class="pista" id="pista">Haz clic en una sección</p>
+  </div>
+</main>
+
+<div class="scroll-space"></div>
+
+<section class="sala" id="sala" hidden aria-hidden="true" aria-label="Portafolio · planificación">
+  <button class="salir" id="salir" type="button">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+    Volver a las secciones
+  </button>
+
+  <div class="tablero" id="tablero">
+    <div class="panel" id="panel"></div>
+  </div>
+
+  <p class="ayuda">Arrastra para recorrer el panel · detén el cursor sobre una etapa para acercarte</p>
+</section>
+
+
+<script>
+/* ------------------------------------------------------------------
+   Fotos e índice de secciones.
+   Para usar tus imágenes: reemplaza cada URL por "img/nombre.jpg".
+   El orden de SECCIONES es el orden de las caras del prisma.
+------------------------------------------------------------------ */
+const SECCIONES = [
+  "Portafolio",
+  "Acuerdo de trabajo",
+  "Síntesis diagnóstica",
+  "Bitácora"
+];
+
+/* secciones que tienen sala propia: al hacer clic en la cara de frente se entra */
+const CON_SALA = { 0: "sala-plan" };   /* la sala cuelga del portafolio */
+
+/* ------------------------------------------------------------------
+   Fotos propias (Drive: GRANEROS CREA y CAPACITACIÓN EN COMUNICACIÓN).
+   Selección en orden cronológico del montaje. De las doce de Graneros,
+   seis eran el mismo encuadre del galpón vacío: quedó una sola como
+   plano de situación y mandan los paneles, que es donde se ve el trabajo.
+   Los archivos descartados siguen en img/ por si los quieres recuperar:
+   graneros-01, 02, 03, 04, 06, 07.
+------------------------------------------------------------------ */
+const PROPIAS = {
+  espacio:   "img/graneros-05.jpg",       /* el galpón antes del montaje */
+  identidad: "img/graneros-08.jpg",       /* panel "Nuestra identidad" */
+  collage:   "img/graneros-09.jpg",       /* collage en proceso */
+  mural:     "img/graneros-10.jpg",       /* el mural terminado */
+  detalle:   "img/graneros-11.jpg",       /* detalle de un panel */
+  muestra:   "img/graneros-12.jpg",       /* la muestra montada */
+  grupo:     "img/capacitacion-01.jpg"    /* capacitación en comunicación */
+};
+
+/* ocho caras: las pares llevan sección, las impares sólo fotografía */
+const FOTO_CARA = [
+  PROPIAS.muestra,     /* 01 Portafolio */
+  PROPIAS.espacio,
+  PROPIAS.grupo,       /* 02 Acuerdo de trabajo */
+  PROPIAS.identidad,
+  PROPIAS.mural,       /* 03 Síntesis diagnóstica */
+  PROPIAS.collage,
+  PROPIAS.detalle,     /* 04 Bitácora */
+  "img/foto-06.jpg"
+];
+
+/* el resto del anillo: material de archivo, para que las propias no se repitan */
+const RELLENO = Array.from({length:17}, (_,i) =>
+  `img/foto-${String(i + 1).padStart(2,"0")}.jpg`);
+
+const IMAGES = FOTO_CARA.concat(RELLENO);
+
+const SECS  = SECCIONES.length;              /* 4 secciones */
+const CARAS = SECS * 2;                      /* 8 caras: la sección va cara por medio,
+                                                así el prisma conserva cuerpo */
+
+const hero   = document.getElementById("hero");
+const wheel  = document.getElementById("wheel");
+const wrap   = document.querySelector(".wheel-wrap");
+const veil   = document.querySelector(".veil");
+const texto  = document.getElementById("contenido");
+const pista  = document.getElementById("pista");
+const senal  = document.getElementById("senal");
+const chico  = matchMedia("(max-width:640px)");
+const RM     = matchMedia("(prefers-reduced-motion: reduce)");
+
+const acotar = (v,a,b) => Math.max(a, Math.min(b, v));
+const suave  = t => t * t * (3 - 2 * t);
+/* smootherstep: arranca y termina con derivada cero, no sólo con pendiente suave */
+const muySuave = t => t * t * t * (t * (t * 6 - 15) + 10);
+const GRA    = Math.PI / 180;
+
+/* ------------------------------------------------------------------
+   Seguimiento sereno.
+   El scroll no mueve nada: fija un destino. El valor real viaja hacia
+   ese destino a velocidad de crucero —con techo, así da igual que la
+   rueda del mouse llegue en un golpe o en veinte— y sólo frena al
+   llegar. Es lo mismo para el morfeo, para el giro y para el encaje.
+------------------------------------------------------------------ */
+function avanzar(s, objetivo, dt, r, vmax){
+  const v0 = vmax === undefined ? r.vmax : vmax;
+  const d = objetivo - s.x, dist = Math.abs(d);
+  if (dist < 1e-5){ s.x = objetivo; s.v = 0; return s.x; }
+  /* velocidad pareja casi todo el trayecto; sólo el último tramo (freno)
+     desacelera, y lo hace de forma constante, sin cola exponencial */
+  const vDeseada = Math.sign(d) * v0 * Math.sqrt(Math.min(1, dist / r.freno));
+  s.v += (vDeseada - s.v) * (1 - Math.exp(-dt / r.arranque));
+  const paso = s.v * dt;
+  if (Math.abs(paso) >= dist){ s.x = objetivo; s.v = 0; } else s.x += paso;
+  return s.x;
+}
+
+/* diferencia más corta dentro de un ciclo */
+const vuelta = (d, per) => (((d % per) + per * 1.5) % per) - per / 2;
+
+/* ------------------------------------------------------------------
+   Un solo juego de tarjetas sirve para el círculo y para el prisma.
+   Escritorio: 16 fotos, sobreviven las pares. Móvil: 8, todas.
+------------------------------------------------------------------ */
+let tarjetas = [];
+function armar(){
+  wheel.textContent = "";
+  tarjetas = [];
+  /* el anillo mantiene su densidad aunque haya pocas secciones */
+  const POR_CARA = chico.matches ? 1 : 2;   /* 8 tarjetas en móvil, 16 en escritorio */
+  const n = CARAS * POR_CARA;
+  const cada = 360 / n;
+
+  for (let i = 0; i < n; i++){
+    const card = document.createElement("figure");
+    card.className = "card";
+
+    const img = new Image();
+    const cara0 = (i % POR_CARA === 0) ? i / POR_CARA : -1;
+    img.src = cara0 >= 0 ? FOTO_CARA[cara0 % FOTO_CARA.length]
+                         : RELLENO[i % RELLENO.length];
+    img.alt = "";
+    img.loading = i < 8 ? "eager" : "lazy";
+    img.decoding = "async";
+    img.addEventListener("error", () => { img.style.visibility = "hidden"; }, { once:true });
+    card.appendChild(img);
+
+    const cara = (i % POR_CARA === 0) ? i / POR_CARA : -1;
+    let rotulo = null;
+    if (cara >= 0){
+      rotulo = document.createElement("figcaption");
+      rotulo.innerHTML = `<span class="num"></span><span class="tit"></span>`;
+      card.appendChild(rotulo);
+    }
+
+    img.style.setProperty("--d", Math.min(i * 42, 620) + "ms");
+    wheel.appendChild(card);
+    tarjetas.push({ el:card, rotulo, ang:i * cada, cara, seccion:cara, jitter:(i % 3 - 1) * 3 });
+  }
+  M = medidas();
+  renumerar();
+}
+
+/* ------------------------------------------------------------------
+   Estado
+------------------------------------------------------------------ */
+const CRUCERO  = 2;          /* °/s de deriva, sólo en la portada */
+/* ------------------------------------------------------------------
+   El ritmo del sitio. Un solo lugar donde tocarlo.
+   El scroll no mueve nada: fija un destino. La velocidad con que se
+   llega es siempre la misma, se scrollee de a poco o de un manotazo.
+   freno = tramo final donde desacelera · arranque = segundos de rampa
+------------------------------------------------------------------ */
+const V_MORF_SALE  = 0.78;  /* morfeos/s al despegar de la portada */
+const V_MORF_LLEGA = 0.30;  /* morfeos/s al entrar en la rueda: cámara lenta */
+const RITMO_MORF   = { freno:0.06, arranque:0.14 };
+/* giro: 0.55 secciones/s ≈ 50°/s. Una sección tarda ~2,2 s, siempre */
+const RITMO_SEC    = { vmax:0.55, freno:0.20, arranque:0.30 };
+const PASO     = 360 / CARAS;
+const VH_MORF  = 1.25;       /* pantallas que dura la transformación */
+const VH_SEC   = 0.72;       /* pantallas que dura cada sección */
+
+const S = { giro:0, vel:CRUCERO, arrastrando:false, tilt:0, t:0, p:0, pObjetivo:0, sec:0,
+            giroIni:0, secIni:0, secPintada:-1, navVisible:null, f0:0, morfeando:false,
+            /* posición continua entre láminas: no salta de una a otra, viaja */
+            secPos:0,
+            /* seguidores: valor y velocidad, para que nada arranque ni pare de golpe */
+            mp:{ x:0, v:0 }, ms:{ x:0, v:0 } };
+
+const envolver = g => ((g % 360) + 360) % 360;
+/* giro que corresponde a una posición de sección, y su inversa */
+const giroDeSec = s => -(S.f0 + s * 2) * PASO;
+const secDeGiro = g => (-g / PASO - S.f0) / 2;
+/* mantiene secPos pegada al giro real cuando manda el dedo o la deriva.
+   El anillo puede haber dado vueltas: se vuelve a expresar cerca del
+   tramo de secciones, para que el viaje siguiente no sea absurdo.
+   La velocidad de la deriva se traspasa tal cual: el giro nunca se
+   detiene entre la portada y la rueda, es un solo movimiento */
+function sincronizarSec(){
+  S.secPos += vuelta(secDeGiro(S.giro) - S.secPos, SECS);
+  S.secPos = ((((S.secPos + 0.5) % SECS) + SECS) % SECS) - 0.5;
+  S.ms.x = S.secPos;
+  S.ms.v = acotar(-S.vel / (2 * PASO), -RITMO_SEC.vmax, RITMO_SEC.vmax);
+}
+
+const espacio  = document.querySelector(".scroll-space");
+const indice   = document.getElementById("controles");
+const indActual= document.getElementById("indiceActual");
+document.getElementById("indiceTotal").textContent = `/ ${String(SECS).padStart(2,"0")}`;
+
+const cta = document.querySelector(".cta");
+cta.addEventListener("pointerdown", e => e.stopPropagation());
+cta.addEventListener("click", e => {
+  e.preventDefault();
+  irASeccion(0, true);            /* baja hasta la primera sección */
+});
+
+const flechaIzq = document.getElementById("flechaIzq");
+const flechaDer = document.getElementById("flechaDer");
+const puntos    = document.getElementById("puntos");
+
+for (let i = 0; i < SECS; i++){
+  const li = document.createElement("li");
+  const b  = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("aria-label", `Ir a la sección ${i + 1}`);
+  b.addEventListener("pointerdown", e => e.stopPropagation());
+  b.addEventListener("click", () => irASeccion(i, false));
+  li.appendChild(b);
+  puntos.appendChild(li);
+}
+const botonesPunto = [...puntos.querySelectorAll("button")];
+
+[flechaIzq, flechaDer].forEach(b => b.addEventListener("pointerdown", e => e.stopPropagation()));
+flechaIzq.addEventListener("click", () => irASeccion(S.sec - 1, false));
+flechaDer.addEventListener("click", () => irASeccion(S.sec + 1, false));
+
+/* la cara que quedó al frente pasa a ser la sección 01 y el resto se
+   renumera en orden; ocurre antes de que los rótulos se vean */
+function renumerar(){
+  for (const c of tarjetas){
+    if (c.cara < 0) continue;
+    const rel = (((c.cara - S.f0) % CARAS) + CARAS) % CARAS;
+    /* la sección vive en las caras pares respecto de la cara inicial */
+    c.seccion = (rel % 2 === 0) ? rel / 2 : -1;
+    if (!c.rotulo) continue;
+    if (c.seccion < 0){ c.rotulo.style.display = "none"; continue; }
+    c.rotulo.style.display = "";
+    c.rotulo.querySelector(".num").textContent =
+      `Sección ${String(c.seccion + 1).padStart(2,"0")}`;
+    c.rotulo.querySelector(".tit").textContent = SECCIONES[c.seccion];
+  }
+}
+
+function medirEspacio(){
+  espacio.style.height = ((VH_MORF + SECS * VH_SEC + 0.35) * 100) + "svh";
+}
+medirEspacio();
+
+function irASeccion(n, suaveScroll){
+  const destino = innerHeight * VH_MORF + acotar(n, 0, SECS - 1) * innerHeight * VH_SEC;
+  window.scrollTo({ top:destino, behavior: suaveScroll ? "smooth" : "auto" });
+}
+
+function medidas(){
+  const R  = wrap.offsetWidth / 2;
+  const cw = tarjetas.length ? tarjetas[0].el.offsetWidth  : 160;
+  const ch = tarjetas.length ? tarjetas[0].el.offsetHeight : 190;
+  return { R, cw, ch, radio:(cw / 2) / Math.tan(Math.PI / CARAS) };
+}
+let M;
+armar();
+/* el escalonado arranca en el cuadro siguiente: nada aparece de golpe */
+requestAnimationFrame(() => requestAnimationFrame(() => wheel.classList.add("listo")));
+
+let tRedim;
+function redimensionar(){ clearTimeout(tRedim); tRedim = setTimeout(() => { armar(); medirEspacio(); }, 140); }
+addEventListener("resize", redimensionar);
+chico.addEventListener("change", armar);
+
+/* el prisma crece hasta ocupar cómodamente la pantalla */
+function escalaPrisma(){
+  const alto = Math.min(innerHeight * 0.52, 440);
+  return acotar(alto / M.ch, 1, 2.2);
+}
+
+let escPrev = -1;
+let tPrev = performance.now();
+
+function bucle(ahora){
+  const dt = acotar((ahora - tPrev) / 1000, 0, 0.05);   /* nunca negativo: invertiría el suavizado */
+  tPrev = ahora;
+
+  /* el morfeo se mapea DIRECTO al scroll: así nunca depende de cuántos
+     cuadros alcance a correr el bucle. La suavidad la da la curva, no un
+     filtro de retardo */
+  /* La rueda del mouse llega a saltos de ~100px: atar el giro 1:1 al scroll
+     es lo que se sentía a tirones. El scroll fija un DESTINO y el valor real
+     lo persigue con un seguimiento crítico, independiente de los fps.
+     Todo lo demás —velo, texto, señal— se deriva de este mismo valor, así
+     nunca puede quedar una parte adelantada y otra atrás. */
+  const pDestino = acotar(scrollY / (innerHeight * VH_MORF), 0, 1);
+  S.pObjetivo = pDestino;
+  if (!S.arrancado){ S.arrancado = true; S.mp.x = pDestino; }   /* al recargar, sin salto*/
+  /* cuanto más rueda se ve, más lento avanza: la entrada es cinematográfica.
+     De vuelta hacia arriba pasa lo mismo al revés, y por eso sale ganando aire */
+  const vMorf = V_MORF_SALE + (V_MORF_LLEGA - V_MORF_SALE) * S.mp.x;
+  S.p = avanzar(S.mp, pDestino, dt, RITMO_MORF, vMorf);
+
+  const p = S.p;
+  S.t = muySuave(acotar((p - 0.05) / 0.85, 0, 1));
+  const t = S.t;
+
+  const salida = muySuave(acotar((p - 0.02) / 0.34, 0, 1));
+  /* una variable CSS en un padre recalcula estilos de todo el subárbol:
+     estas se escriben en el propio elemento, cuadro a cuadro */
+  texto.style.opacity = (1 - salida).toFixed(3);
+  texto.style.filter  = salida > 0.002 ? `blur(${(salida * 6).toFixed(2)}px)` : "";
+  senal.style.opacity = (1 - Math.min(1, salida * 1.6)).toFixed(3);
+  veil.style.opacity  = (1 - t).toFixed(3);
+  pista.style.opacity = (t * t * 0.9).toFixed(3);
+
+  /* el texto ya desvanecido no debe seguir capturando clics del prisma */
+  const pasable = salida > 0.5;
+  if (S.textoPasable !== pasable){
+    S.textoPasable = pasable;
+    texto.style.setProperty("--txt-pe", pasable ? "none" : "auto");
+  }
+
+  /* ---- sección activa: el scroll ya no gira, encaja ---- */
+  const yTramo = scrollY - innerHeight * VH_MORF;   /* el encaje usa el scroll real */
+  S.sec = acotar(Math.round(yTramo / (innerHeight * VH_SEC)), 0, SECS - 1);
+  /* el giro deja de ser deriva y pasa a ser viaje apenas empieza el morfeo:
+     no hay un anillo que se frena y después un prisma que arranca, hay un
+     solo movimiento que cruza la transformación sin detenerse */
+  if (!S.arrastrando){
+    /* entrar y salir tienen umbrales distintos: quedarse justo en el borde
+       no debe renumerar las caras una y otra vez */
+    if (!S.morfeando && t > 0.02){
+      S.morfeando = true;
+      /* la cara que ya está al frente pasa a ser la sección 01: el viaje
+         de entrada nunca supera media cara */
+      S.f0 = Math.round(-S.giro / PASO);
+      renumerar();
+      sincronizarSec();            /* arranca desde donde quedó, con su velocidad */
+    } else if (S.morfeando && t < 0.006){
+      S.morfeando = false;
+    }
+
+    if (S.morfeando){
+      /* el destino es la sección del scroll, sin atajos por el anillo:
+         si el scroll sube dos secciones, la rueda desanda esas dos.
+         Bajar y subir son el mismo camino recorrido al revés */
+      S.secPos = avanzar(S.ms, S.sec, dt, RITMO_SEC);
+      S.giro = envolver(giroDeSec(S.secPos));
+      S.vel = 0;
+    } else {
+      const k = 1 - Math.pow(0.55, dt);
+      S.vel  += (CRUCERO - S.vel) * k;      /* la portada respira, nada más */
+      S.giro = envolver(S.giro + S.vel * dt);
+      sincronizarSec();
+    }
+    S.tilt += (0 - S.tilt) * (1 - Math.pow(0.35, dt));
+  } else {
+    S.giro = envolver(S.giro);
+    sincronizarSec();   /* manda el dedo: al soltar se sigue desde ahí */
+  }
+
+  indice.style.opacity = (t * t).toFixed(3);
+  const navOp = acotar((t - 0.55) / 0.45, 0, 1).toFixed(3);
+  flechaIzq.style.opacity = navOp;
+  flechaDer.style.opacity = navOp;
+  puntos.style.opacity    = navOp;
+
+  if (S.navVisible !== (navOp > 0.02)){
+    S.navVisible = navOp > 0.02;
+    flechaIzq.hidden = flechaDer.hidden = !S.navVisible;
+  }
+
+  /* el número y los puntos van con el prisma, no con la barra de scroll:
+     si el giro todavía está a mitad de camino, el índice tampoco ha llegado */
+  const secVista = ((Math.round(S.secPos) % SECS) + SECS) % SECS;
+  if (S.secPintada !== secVista){
+    S.secPintada = secVista;
+    indActual.textContent = String(secVista + 1).padStart(2,"0");
+    botonesPunto.forEach((b,i) => b.setAttribute("aria-current", i === secVista ? "true" : "false"));
+    flechaIzq.disabled = secVista === 0;
+    flechaDer.disabled = secVista === SECS - 1;
+    flechaIzq.style.opacity = secVista === 0 ? ".35" : "";
+    flechaDer.style.opacity = secVista === SECS - 1 ? ".35" : "";
+    pista.textContent = (CON_SALA[secVista] !== undefined)
+      ? "Haz clic en la lámina para entrar"
+      : "Haz clic en una sección";
+  }
+
+  /* dos gestos encadenados, no simultáneos:
+     A) el anillo se recoge y se acuesta   B) cada foto se para como pared */
+  const tA = muySuave(acotar(t / 0.58, 0, 1));
+  const tB = muySuave(acotar((t - 0.34) / 0.66, 0, 1));
+
+  /* grupo: sube al centro de la pantalla, crece y recién entonces se inclina */
+  const esc = 1 + (escalaPrisma() - 1) * tA;
+  const ty  = (innerHeight * 0.45 - wrap.offsetTop) * tA;
+  const rx  = (-9 * tB) + S.tilt * tB;
+  wheel.style.transform =
+    `translateY(${ty.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${esc.toFixed(3)})`;
+
+  /* el rótulo no debe crecer con el prisma */
+  if (Math.abs(esc - escPrev) > 0.01){
+    wheel.style.setProperty("--esc", esc.toFixed(3));
+    escPrev = esc;
+  }
+
+  /* cada foto viaja de su punto del círculo a su cara del prisma */
+  const radioMix = M.R + (M.radio - M.R) * tA;
+  for (const c of tarjetas){
+    const a  = c.ang + S.giro;
+    const ar = a * GRA;
+    const esCara = c.cara >= 0;
+
+    /* hacia dónde mira la foto AHORA: en el círculo mira a cámara,
+       en el prisma mira hacia afuera */
+    const mira = Math.cos(a * tB * GRA);
+
+    const x = radioMix * Math.sin(ar);
+    const y = -M.R * Math.cos(ar) * (1 - tA);
+    const z = M.radio * Math.cos(ar) * tA;
+
+    const escala = esCara ? 1 : 1 - tA * 0.35;
+    c.el.style.transform =
+      `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) ` +
+      `rotateY(${(a * tB).toFixed(2)}deg) ` +
+      `rotate(${((a + c.jitter) * (1 - tA)).toFixed(2)}deg) ` +
+      `scale(${escala.toFixed(3)})`;
+
+    /* opacidad y transform componen; radio, sombra y brillo repintan.
+       Estas últimas sólo se tocan cuando el valor cambia de verdad */
+    c.el.style.opacity = (esCara ? 1 : acotar(1 - tA * 1.9, 0, 1)).toFixed(3);
+
+    const pasa = (esCara || tA < 0.4);
+    if (c.pasa !== pasa){ c.pasa = pasa; c.el.style.pointerEvents = pasa ? "auto" : "none"; }
+
+    const radio = Math.round(14 * (1 - tA));
+    if (c.radio !== radio){ c.radio = radio; c.el.style.borderRadius = radio + "px"; }
+
+    const plano = tA > 0.5;
+    if (c.plano !== plano){
+      c.plano = plano;
+      c.el.style.boxShadow = plano ? "none"
+        : "0 18px 40px -22px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.06)";
+    }
+
+    /* luz direccional: la cara de frente clara, las laterales apagadas */
+    const luz = Math.round((1 - tB * (1 - (0.45 + 0.55 * Math.max(0, mira)))) * 50) / 50;
+    if (c.luz !== luz){ c.luz = luz; c.el.style.filter = `brightness(${luz})`; }
+
+    /* el rótulo se enciende sólo en la cara que se está mirando:
+       entra desde abajo, gana opacidad y se le prende un halo */
+    if (c.rotulo){
+      const foco = tB * acotar((mira - 0.62) / 0.36, 0, 1);
+      c.rotulo.style.opacity = foco.toFixed(3);
+      c.rotulo.style.transform = `translateY(${((1 - foco) * 14).toFixed(1)}px)`;
+
+      const puedeEntrar = foco > 0.86 && CON_SALA[c.seccion] !== undefined;
+      if (c.cursorPuesto !== puedeEntrar){
+        c.cursorPuesto = puedeEntrar;
+        c.el.style.cursor = puedeEntrar ? "zoom-in" : "";
+      }
+
+      const paso = Math.round(foco * 12);            /* cuantizado: la sombra repinta */
+      if (c.pasoFoco !== paso){
+        c.pasoFoco = paso;
+        const f = paso / 12;
+        c.rotulo.style.textShadow =
+          `0 1px 3px rgba(0,0,0,${(0.55 * f).toFixed(2)}), ` +
+          `0 2px 18px rgba(0,0,0,${(0.45 * f).toFixed(2)}), ` +
+          `0 0 ${(30 * f).toFixed(0)}px rgba(255,255,255,${(0.42 * f).toFixed(2)})`;
+      }
+    }
+  }
+
+  requestAnimationFrame(bucle);
+}
+requestAnimationFrame(bucle);
+
+/* ------------------------------------------------------------------
+   Arrastre: horizontal gira, vertical inclina apenas
+------------------------------------------------------------------ */
+let idActivo = null, xPrev = 0, yPrev = 0;
+const muestras = [], VENTANA = 90;
+
+hero.addEventListener("pointerdown", e => {
+  if (idActivo !== null) return;                 /* multitáctil: manda el primer dedo */
+  idActivo = e.pointerId;
+  hero.setPointerCapture(e.pointerId);
+  xPrev = e.clientX; yPrev = e.clientY;
+  S.xIni = e.clientX; S.yIni = e.clientY;
+  S.giroIni = S.giro;
+  S.secIni  = S.sec;
+  const bajo = e.target.closest(".card");
+  S.tocada = tarjetas.find(c => c.el === bajo) || null;
+  S.arrastrando = true;
+  muestras.length = 0;
+  muestras.push({ t:e.timeStamp, a:0 });
+});
+
+hero.addEventListener("pointermove", e => {
+  if (e.pointerId !== idActivo) return;
+  /* en el prisma el dedo rinde más: ~72px bastan para pasar de sección */
+  const dx = (e.clientX - xPrev) * (S.t > 0.5 ? 0.62 : 0.42);
+  const dy = (e.clientY - yPrev) * 0.10;
+  xPrev = e.clientX; yPrev = e.clientY;
+
+  S.giro += dx;
+  S.tilt = acotar(S.tilt - dy, -13, 13);
+
+  const acc = (muestras.length ? muestras[muestras.length - 1].a : 0) + dx;
+  muestras.push({ t:e.timeStamp, a:acc });
+  while (muestras.length > 2 && e.timeStamp - muestras[0].t > VENTANA) muestras.shift();
+});
+
+function soltar(e){
+  if (e.pointerId !== idActivo) return;
+  idActivo = null;
+  S.arrastrando = false;
+
+  const recorrido = Math.hypot(e.clientX - S.xIni, e.clientY - S.yIni);
+
+  /* clic seco sobre una cara lateral: esa cara pasa al frente */
+  if (S.t > 0.5 && recorrido < 7 && S.tocada && S.tocada.cara >= 0){
+    const a = (((S.tocada.ang + S.giro) % 360) + 540) % 360 - 180;
+    if (a > 12)       irASeccion(S.sec + 1, false);
+    else if (a < -12) irASeccion(S.sec - 1, false);
+    else if (CON_SALA[S.tocada.seccion] !== undefined){
+      ultimoRect = S.tocada.el.getBoundingClientRect();
+      abrirSala(ultimoRect);
+    }
+    return;
+  }
+
+  const f = muestras[0], l = muestras[muestras.length - 1];
+  const lapso = (l.t - f.t) / 1000;
+  const v = lapso > 0.008 ? (l.a - f.a) / lapso : 0;   /* °/s del lanzamiento */
+
+  if (S.t > 0.5){
+    /* un gesto mueve una sección: se proyecta el envión 0.18s y basta con
+       recorrer el 30% de una cara para que la sección quede comprometida */
+    const proyectado = S.giro + acotar(v * 0.18, -PASO * 1.5, PASO * 1.5);
+    const bruto = (S.giroIni - proyectado) / PASO;
+    const avance = bruto >= 0.34 ? 1 : (bruto <= -0.34 ? -1 : 0);
+    irASeccion(acotar(S.secIni + avance, 0, SECS - 1), false);
+    return;
+  }
+  S.vel = Math.abs(v) < 12 ? CRUCERO : acotar(v, -220, 220);   /* envión, no volantazo */
+}
+hero.addEventListener("pointerup", soltar);
+hero.addEventListener("pointercancel", soltar);
+
+/* al posarse sobre una foto la rueda desacelera; nunca corta en seco */
+if (matchMedia("(hover:hover) and (pointer:fine)").matches){
+  wheel.addEventListener("pointerover", e => { if (S.t < 0.5 && e.target.closest(".card")) S.vel = 0; });
+}
+
+if (RM.matches) S.vel = 0;
+
+
+/* ------------------------------------------------------------------
+   Sala blanca: se entra por la cara de frente y la transición
+   es un empuje de cámara hacia dentro de esa lámina
+------------------------------------------------------------------ */
+const ANIO = 2026;
+const D_INICIO = new Date(ANIO, 7, 5);    /* 5 de agosto  */
+const D_FIN    = new Date(ANIO, 10, 23);  /* 23 de noviembre */
+
+/* desde / hasta en formato [mes 1-12, día]. tono: "tenue" o "hito" */
+const PLAN = [
+  { t:"Inserción y reconocimiento",
+    d:"Primeras visitas, presentación al equipo del centro",
+    desde:[8,5], hasta:[8,22],
+    foto:"graneros-05", pie:"El galpón antes del montaje",
+    detalle:["Cuántas visitas y con quién se recorrió el lugar.",
+             "Qué se observó antes de proponer nada.",
+             "Acuerdos iniciales con la dupla del centro."] },
+
+  { t:"Problematización con el equipo",
+    d:"Definición del problema sobre el que se interviene",
+    desde:[8,12], hasta:[9,5],
+    foto:"capacitacion-01", pie:"Capacitación en comunicación",
+    detalle:["Formulación del problema tal como quedó escrita.",
+             "Supuestos propios que se cayeron en el camino.",
+             "Qué se decidió dejar fuera y por qué."] },
+
+  { t:"Diagnóstico participativo",
+    d:"Observación, entrevistas y devolución de hallazgos",
+    desde:[8,19], hasta:[9,26],
+    foto:"graneros-08", pie:"Panel «Nuestra identidad»",
+    detalle:["Número de entrevistas y perfil de quienes participaron.",
+             "Instrumentos usados y por qué esos.",
+             "Cómo se devolvieron los hallazgos a la comunidad."] },
+
+  { t:"Diseño de la intervención",
+    d:"Objetivos, actividades y recursos comprometidos",
+    desde:[9,15], hasta:[10,10],
+    foto:"graneros-09", pie:"El mural en proceso",
+    detalle:["Objetivo general y específicos.",
+             "Actividades con responsable y fecha.",
+             "Recursos reales: horas, materiales, espacio."] },
+
+  { t:"Implementación",
+    d:"Ejecución en terreno junto al equipo y la comunidad",
+    desde:[10,6], hasta:[11,14],
+    foto:"graneros-10", pie:"El mural terminado",
+    detalle:["Sesiones efectivamente realizadas y asistencia.",
+             "Ajustes sobre la marcha respecto de lo planificado.",
+             "Lo que no resultó y qué se hizo en su lugar."] },
+
+  { t:"Evaluación con el centro",
+    d:"Resultados, ajustes y cierre del proceso",
+    desde:[11,3], hasta:[11,21],
+    foto:"graneros-12", pie:"La muestra montada",
+    detalle:["Criterios con los que se evaluó.",
+             "Resultados alcanzados y los que no.",
+             "Qué queda instalado en el centro después de la salida."] },
+
+  { t:"Registro en bitácora",
+    d:"Durante todo el periodo de práctica",
+    desde:[8,5], hasta:[11,23], tono:"tenue",
+    foto:"graneros-11", pie:"Detalle de los paneles",
+    detalle:["Frecuencia del registro y formato usado.",
+             "Qué se registra: hechos, decisiones y dudas."] },
+
+  { t:"Supervisión académica",
+    d:"Sesiones quincenales con la supervisora",
+    desde:[8,12], hasta:[11,18], tono:"tenue",
+    foto:"foto-02", pie:"Registro de las sesiones",
+    detalle:["Temas llevados a supervisión.",
+             "Decisiones que cambiaron a partir de esas sesiones."] },
+
+  { t:"Entrega del portafolio",
+    d:"", desde:[11,23], hasta:[11,23], tono:"hito",
+    foto:"foto-13", pie:"Cierre",
+    detalle:["Qué se entrega y en qué formato."] }
+];
+
+const MESES = [
+  { n:8,  nombre:"Agosto"     },
+  { n:9,  nombre:"Septiembre" },
+  { n:10, nombre:"Octubre"    },
+  { n:11, nombre:"Noviembre"  }
+];
+
+/* notas que viven sueltas en el espacio del panel */
+const NOTAS = [
+  { x:96, y:1880, t:"Problematización", items:[
+    ["Problema definido", "[Escribe acá el problema tal como quedó formulado con el equipo del centro.]"],
+    ["Evidencia que lo sostiene", "[Datos, registros de observación, entrevistas: qué te hizo llegar a esa formulación.]"],
+    ["Qué quedó fuera", "[Lo que se decidió no abordar y por qué.]"]
+  ]},
+  { x:520, y:1880, t:"Decisiones de planificación", items:[
+    ["Objetivo general", "[Un objetivo, no tres.]"],
+    ["Objetivos específicos", "[Dos o tres, medibles en el tiempo de la práctica.]"],
+    ["Actores involucrados", "[Con nombre y rol, no \"la comunidad\".]"],
+    ["Recursos reales", "[Horas, presupuesto, espacio, materiales.]"]
+  ]},
+  { x:944, y:1880, t:"Marco de referencia", items:[
+    ["Enfoque", "[Desde qué perspectiva se leyó el problema.]"],
+    ["Autores o normativa", "[Lo que efectivamente se usó para decidir, no una bibliografía de relleno.]"]
+  ]}
+];
+
+/* medidas del panel */
+const P_ANCHO  = 3400;
+const P_ALTO   = 2320;
+const P_IZQ    = 96;      /* margen izquierdo del eje */
+const P_DER    = 180;     /* margen derecho */
+const EJE_Y    = 470;     /* altura del eje de tiempo dentro del panel */
+const ALTO_FILA= 252;   /* la etapa incluye su foto y su detalle */
+const PRIMERA  = 150;     /* distancia del eje a la primera etapa */
+
+(function pintarPanel(){
+  const P = document.getElementById("panel");
+  P.style.width  = P_ANCHO + "px";
+  P.style.height = P_ALTO + "px";
+
+  const util = P_ANCHO - P_IZQ - P_DER;
+  const span = D_FIN - D_INICIO;
+  const x    = f => P_IZQ + ((f - D_INICIO) / span) * util;
+  const dia  = (m, d) => new Date(ANIO, m - 1, d);
+
+  /* encabezado */
+  const cab = document.createElement("div");
+  cab.className = "titulo";
+  const nSala = Number(Object.keys(CON_SALA)[0]) + 1;
+  cab.innerHTML =
+    `<p class="folio">Sección ${String(nSala).padStart(2,"0")} · Primera entrega</p>` +
+    `<h2>Portafolio</h2>` +
+    `<p class="en">El plan del semestre y el problema sobre el que se interviene</p>` +
+    `<p class="bajada">Cómo quedó definido el problema, con qué evidencia se sostiene esa definición y cómo se ordenó el trabajo en las dieciséis semanas de práctica.</p>`;
+  P.appendChild(cab);
+
+  /* eje */
+  const eje = document.createElement("div");
+  eje.className = "eje";
+  eje.style.left  = P_IZQ + "px";
+  eje.style.width = util + "px";
+  eje.style.top   = EJE_Y + "px";
+  P.appendChild(eje);
+
+  for (const m of MESES){
+    const px = x(dia(m.n, 1));
+
+    const mes = document.createElement("div");
+    mes.className = "mes";
+    mes.style.left = Math.max(P_IZQ, px) + "px";
+    mes.style.top  = (EJE_Y - 52) + "px";
+    mes.innerHTML  = `<b>${String(m.n).padStart(2,"0")}</b><i>${m.nombre}</i>`;
+    P.appendChild(mes);
+
+    if (px >= P_IZQ){
+      const nodo = document.createElement("div");
+      nodo.className = "nodo";
+      nodo.style.left = px + "px";
+      nodo.style.top  = (EJE_Y - 3) + "px";
+      P.appendChild(nodo);
+
+      const g = document.createElement("div");
+      g.className = "guia fuerte";
+      g.style.left = px + "px";
+      g.style.top  = (EJE_Y + 62) + "px";
+      g.style.height = (P_ALTO - EJE_Y - 130) + "px";
+      P.appendChild(g);
+    }
+
+  }
+
+  /* columnas semanales */
+  const MS_SEM  = 7 * 24 * 3600 * 1000;
+  const SEMANAS = Math.ceil((D_FIN - D_INICIO) / MS_SEM);
+  const MES3    = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+
+  for (let i = 0; i < SEMANAS; i++){
+    const ini = new Date(D_INICIO.getTime() + i * MS_SEM);
+    const fin = new Date(Math.min(D_FIN.getTime(), ini.getTime() + MS_SEM));
+    const x1 = x(ini), x2 = x(fin);
+
+    if (i > 0){
+      const g = document.createElement("div");
+      g.className = "guia";
+      g.style.left = x1 + "px";
+      g.style.top  = (EJE_Y + 66) + "px";
+      g.style.height = (P_ALTO - EJE_Y - 130) + "px";
+      P.appendChild(g);
+    }
+
+    const et = document.createElement("div");
+    et.className = "semana" + (i % 2 ? "" : " par");
+    et.style.left = ((x1 + x2) / 2) + "px";
+    et.style.top  = (EJE_Y + 16) + "px";
+    et.innerHTML =
+      `<em>${String(i + 1).padStart(2,"0")}</em>` +
+      `<span>${ini.getDate()} ${MES3[ini.getMonth()]}</span>`;
+    P.appendChild(et);
+  }
+
+  /* etapas repartidas en carriles */
+  const ANCHO_ROTULO = 540;   /* rótulo, foto y detalle */
+  const carriles = [];
+  PLAN.forEach(t => {
+    const x1 = x(dia(t.desde[0], t.desde[1]));
+    const x2 = x(dia(t.hasta[0], t.hasta[1]));
+    const ocupa = Math.max(x2, x1 + ANCHO_ROTULO) + 42;
+    let fila = carriles.findIndex(libre => x1 > libre);
+    if (fila === -1){ carriles.push(0); fila = carriles.length - 1; }
+    carriles[fila] = ocupa;
+    t._x1 = x1; t._x2 = x2; t._fila = fila;
+  });
+
+  const fmt = (m, d) => `${d} ${MESES.find(x => x.n === m).nombre.slice(0,3).toLowerCase()}`;
+
+  PLAN.forEach(t => {
+    const el = document.createElement("div");
+    el.className = "etapa" + (t.tono ? " " + t.tono : "");
+    el.style.left  = t._x1 + "px";
+    el.style.width = Math.max(0, t._x2 - t._x1) + "px";
+    el.style.top   = (EJE_Y + PRIMERA + t._fila * ALTO_FILA) + "px";
+    if (t._x1 > P_ANCHO - ANCHO_ROTULO - P_DER) el.classList.add("alFin");
+
+    const rango = t._x2 > t._x1
+      ? `${fmt(t.desde[0], t.desde[1])} — ${fmt(t.hasta[0], t.hasta[1])}`
+      : fmt(t.desde[0], t.desde[1]);
+
+    /* foto de archivo: reemplaza la URL por "img/tu-foto.jpg" */
+    const foto = t.foto
+      ? `<figure class="foto">
+           <img src="img/${t.foto}.jpg" alt="" loading="lazy" decoding="async"
+                onerror="this.style.visibility='hidden'">
+           <figcaption>${t.pie || ""}</figcaption>
+         </figure>` : "";
+    /* 45ms entre líneas: cascada corta, nunca una lista que se hace esperar */
+    const detalle = (t.detalle && t.detalle.length)
+      ? `<div class="detalle">${t.detalle
+          .map((x, k) => `<p style="--d:${90 + k * 45}ms">${x}</p>`).join("")}</div>`
+      : "";
+
+    el.innerHTML =
+      `<div class="rotulo"><b>${t.t}</b>${t.d ? `<span>${t.d}</span>` : ""}<em>${rango}</em></div>` +
+      `<div class="barra"></div>` +
+      `<div class="punto ini"></div>` +
+      (t._x2 > t._x1 ? `<div class="punto fin"></div>` : "") +
+      foto + detalle;
+    P.appendChild(el);
+  });
+
+  /* notas */
+  for (const n of NOTAS){
+    const el = document.createElement("div");
+    el.className = "nota";
+    el.style.left = n.x + "px";
+    el.style.top  = n.y + "px";
+    el.innerHTML = `<h4>${n.t}</h4><ul>` +
+      n.items.map(([a,b]) => `<li><b>${a}</b><br><span>${b}</span></li>`).join("") +
+      `</ul>`;
+    P.appendChild(el);
+  }
+})();
+
+/* ------------------------------------------------------------------
+   Recorrido libre del panel: se arrastra en los dos ejes y, si el
+   cursor se queda quieto sobre una etapa, la vista se acerca a ella
+------------------------------------------------------------------ */
+(function recorrer(){
+  const tablero = document.getElementById("tablero");
+  const panel   = document.getElementById("panel");
+  const ZOOM    = 2.25;
+  const ESPERA  = 420;
+
+  const V = { x:0, y:0, z:1, arrastrando:false, id:null, px:0, py:0,
+              quieto:null, viva:null, movido:false };
+
+  function limites(){
+    const vw = tablero.clientWidth, vh = tablero.clientHeight;
+    const pw = P_ANCHO * V.z, ph = P_ALTO * V.z;
+    return {
+      minX: Math.min(0, vw - pw), maxX: 0,
+      minY: Math.min(0, vh - ph), maxY: 0
+    };
+  }
+  function aplicar(animado){
+    const l = limites();
+    V.x = Math.max(l.minX, Math.min(l.maxX, V.x));
+    V.y = Math.max(l.minY, Math.min(l.maxY, V.y));
+    panel.classList.toggle("suelto", !animado);
+    panel.style.transform =
+      `translate3d(${V.x.toFixed(1)}px, ${V.y.toFixed(1)}px, 0) scale(${V.z.toFixed(3)})`;
+  }
+  window.__reiniciarPanel = () => {
+    V.x = 0; V.y = 0; V.z = 1;
+    alejarLimpio();
+    aplicar(false);
+    /* la inercia del scroll de la página no debe arrastrar el panel recién abierto */
+    V.bloqueado = true;
+    clearTimeout(V.desbloqueo);
+    V.desbloqueo = setTimeout(() => { V.bloqueado = false; }, 900);
+  };
+
+  function alejarLimpio(){
+    tablero.classList.remove("cerca");
+    panel.classList.remove("enfocando");
+    if (V.viva){ V.viva.classList.remove("viva"); V.viva = null; }
+  }
+
+  const F_ANCHO = 552;   /* rótulo + foto + detalle */
+  const F_ALTO  = 300;   /* del rótulo al pie de foto */
+
+  function acercar(cx, cy, etapa){
+    if (V.z > 1.02) return;
+    /* se encuadra el bloque completo de la etapa —rótulo, foto y detalle—
+       y el acercamiento se ajusta para que quepa entero en la ventana */
+    const vw = tablero.clientWidth, vh = tablero.clientHeight;
+    const z = Math.max(1.05, Math.min(ZOOM,
+      Math.min(vw * 0.92 / F_ANCHO, vh * 0.74 / F_ALTO)));
+
+    const fx = etapa.classList.contains("alFin")
+      ? etapa.offsetLeft + etapa.offsetWidth - F_ANCHO / 2
+      : etapa.offsetLeft + F_ANCHO / 2;
+    const fy = etapa.offsetTop + 58;
+
+    V.x = vw / 2 - fx * z;
+    V.y = vh / 2 - fy * z;
+    V.z = z;
+    panel.style.transitionDuration = "520ms";
+    aplicar(true);
+    tablero.classList.add("cerca");
+    panel.classList.add("enfocando");
+    if (V.viva) V.viva.classList.remove("viva");
+    V.viva = etapa;
+    if (etapa) etapa.classList.add("viva");
+  }
+  function alejar(){
+    if (V.z <= 1.001) return;
+    const cx = tablero.clientWidth / 2, cy = tablero.clientHeight / 2;
+    V.x = cx - (cx - V.x) * (1 / V.z);
+    V.y = cy - (cy - V.y) * (1 / V.z);
+    V.z = 1;
+    panel.style.transitionDuration = "380ms";   /* volver es más corto que entrar */
+    aplicar(true);
+    alejarLimpio();
+  }
+
+  tablero.addEventListener("pointermove", e => {
+    if (V.arrastrando || V.bloqueado) return;
+    clearTimeout(V.quieto);
+    if (V.z > 1.02) return;
+    const etapa = e.target.closest(".etapa");
+    if (!etapa) return;
+    const r = tablero.getBoundingClientRect();
+    const cx = e.clientX - r.left, cy = e.clientY - r.top;
+    V.quieto = setTimeout(() => acercar(cx, cy, etapa), ESPERA);
+  });
+  tablero.addEventListener("pointerleave", () => { clearTimeout(V.quieto); alejar(); });
+  tablero.addEventListener("click", () => { if (V.z > 1.02 && !V.movido) alejar(); });
+
+  tablero.addEventListener("pointerdown", e => {
+    if (V.id !== null) return;
+    V.id = e.pointerId;
+    tablero.setPointerCapture(e.pointerId);
+    V.arrastrando = true; V.movido = false;
+    V.px = e.clientX; V.py = e.clientY;
+    clearTimeout(V.quieto);
+  });
+  tablero.addEventListener("pointermove", e => {
+    if (e.pointerId !== V.id || !V.arrastrando) return;
+    const dx = e.clientX - V.px, dy = e.clientY - V.py;
+    if (Math.abs(dx) + Math.abs(dy) > 4) V.movido = true;
+    V.px = e.clientX; V.py = e.clientY;
+    V.x += dx; V.y += dy;
+    aplicar(false);
+  });
+  function soltarPanel(e){
+    if (e.pointerId !== V.id) return;
+    V.id = null; V.arrastrando = false;
+  }
+  tablero.addEventListener("pointerup", soltarPanel);
+  tablero.addEventListener("pointercancel", soltarPanel);
+
+  tablero.addEventListener("wheel", e => {
+    e.preventDefault();
+    if (V.bloqueado) return;
+    clearTimeout(V.quieto);
+    V.x -= e.deltaX;
+    V.y -= e.deltaY;
+    aplicar(false);
+  }, { passive:false });
+
+  addEventListener("resize", () => aplicar(false));
+})();
+
+const sala   = document.getElementById("sala");
+const tableroSala = document.getElementById("tablero");
+const salir  = document.getElementById("salir");
+const escena = document.querySelector(".escena3d");
+let salaAbierta = false, scrollGuardado = 0;
+
+function abrirSala(desdeRect){
+  if (salaAbierta) return;
+  salaAbierta = true;
+  scrollGuardado = scrollY;
+
+  const r = desdeRect || { top:innerHeight*.35, bottom:innerHeight*.65,
+                           left:innerWidth*.38, right:innerWidth*.62 };
+  const recorte = `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)`;
+
+  sala.hidden = false;
+  sala.setAttribute("aria-hidden", "false");
+  sala.style.transition = "none";
+  sala.style.clipPath = recorte;
+  tableroSala.style.transition = "none";
+  tableroSala.style.transform = "scale(1.04)";
+  tableroSala.style.opacity = "0";
+
+  /* la cámara empuja hacia dentro de la lámina mientras la sala se abre */
+  escena.style.transition = "transform 720ms var(--ease-drawer), opacity 460ms ease";
+  escena.style.transform = "scale(1.42)";
+  escena.style.opacity = "0";
+
+  /* un reflow forzado fija el estado inicial de forma síncrona; el doble
+     requestAnimationFrame dependía de que el navegador no estuviera
+     limitando cuadros, y ahí la transición no llegaba a arrancar */
+  void sala.offsetWidth;
+
+  sala.style.transition = "clip-path 720ms var(--ease-drawer)";
+  sala.style.clipPath = "inset(0px 0px 0px 0px)";
+  tableroSala.style.transition =
+    "transform 760ms var(--ease-drawer) 80ms, opacity 420ms ease 90ms";
+  tableroSala.style.transform = "scale(1)";
+  tableroSala.style.opacity = "1";
+
+  if (window.__reiniciarPanel) window.__reiniciarPanel();
+  document.documentElement.style.overflow = "hidden";
+  document.body.style.overflow = "hidden";
+  salir.focus({ preventScroll:true });
+}
+
+function cerrarSala(){
+  if (!salaAbierta) return;
+  salaAbierta = false;
+
+  const r = ultimoRect || { top:innerHeight*.35, bottom:innerHeight*.65,
+                            left:innerWidth*.38, right:innerWidth*.62 };
+  sala.style.transition = "clip-path 420ms var(--ease-drawer)";   /* la salida siempre más corta que la entrada */
+  sala.style.clipPath =
+    `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px)`;
+  tableroSala.style.transition = "transform 380ms var(--ease-drawer), opacity 240ms ease";
+  tableroSala.style.transform = "scale(1.03)";
+  tableroSala.style.opacity = "0";
+
+  document.documentElement.style.overflow = "";
+  document.body.style.overflow = "";
+  scrollTo({ top:scrollGuardado, behavior:"auto" });
+
+  escena.style.transition = "transform 480ms var(--ease-drawer), opacity 320ms ease 40ms";
+  escena.style.transform = "scale(1)";
+  escena.style.opacity = "1";
+
+  setTimeout(() => {
+    if (salaAbierta) return;
+    sala.hidden = true;
+    sala.setAttribute("aria-hidden", "true");
+
+  }, 440);
+}
+
+let ultimoRect = null;
+salir.addEventListener("click", cerrarSala);
+addEventListener("keydown", e => {
+  if (e.key === "Escape" && salaAbierta){ e.preventDefault(); cerrarSala(); }
+});
+
+/* ------------------------------------------------------------------
+   Rueda y trackpad: un gesto, una sección (con salida por los extremos)
+------------------------------------------------------------------ */
+let acumRueda = 0, ultimaRueda = 0, gestoUsado = false;
+addEventListener("wheel", e => {
+  if (salaAbierta) return;
+  if (S.t <= 0.6) return;                       /* en la portada, scroll normal */
+  const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  if (d < 0 && S.sec === 0) return;             /* arriba del todo: deja salir */
+  if (d > 0 && S.sec === SECS - 1) return;     /* abajo del todo: deja salir */
+  e.preventDefault();
+
+  const ahora = performance.now();
+
+  /* Un deslizamiento de trackpad dispara decenas de eventos durante casi un
+     segundo. Sin esto, un solo gesto saltaba tres secciones. El gesto se da
+     por terminado recién tras 190ms de silencio */
+  if (ahora - ultimaRueda > 190){ acumRueda = 0; gestoUsado = false; }
+  ultimaRueda = ahora;
+  if (gestoUsado) return;
+
+  acumRueda += d;
+  if (Math.abs(acumRueda) > 68){
+    irASeccion(S.sec + Math.sign(acumRueda), false);
+    acumRueda = 0;
+    gestoUsado = true;                          /* este gesto ya se usó */
+  }
+}, { passive:false });
+
+/* ------------------------------------------------------------------
+   Teclado: una tecla, una sección
+------------------------------------------------------------------ */
+const SIGUIENTE = ["ArrowRight","ArrowDown","PageDown"," "];
+const ANTERIOR  = ["ArrowLeft","ArrowUp","PageUp"];
+addEventListener("keydown", e => {
+  if (salaAbierta || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (S.t <= 0.5 && e.key !== "ArrowDown" && e.key !== " ") return;
+
+  if (SIGUIENTE.includes(e.key)){ e.preventDefault(); irASeccion(S.sec + 1, true); }
+  else if (ANTERIOR.includes(e.key)){ e.preventDefault(); irASeccion(S.sec - 1, true); }
+  else if (e.key === "Home"){ e.preventDefault(); window.scrollTo({top:0, behavior:"smooth"}); }
+  else if (e.key === "End"){ e.preventDefault(); irASeccion(SECS - 1, true); }
+});
+</script>
+</body>
+</html>

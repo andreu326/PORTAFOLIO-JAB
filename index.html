@@ -1,0 +1,4740 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portafolio Taller de Intervención · Tomás Andreu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500&family=Courier+Prime:wght@400;700&family=Young+Serif&family=Work+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#141414;
+  --muted:#6b6b6b;
+  --bg:#ffffff;
+
+  --r:clamp(330px,46vw,880px);      /* radio del círculo */
+  --card:clamp(84px,10.5vw,168px);  /* ancho de cada foto */
+  --top-gap:3vh;                    /* aire sobre el arco */
+
+  /* curvas: una entrada, un movimiento en pantalla, una superficie grande */
+  --ease-out:cubic-bezier(0.23,1,0.32,1);      /* entradas y salidas */
+  --ease-in-out:cubic-bezier(0.77,0,0.175,1);  /* algo que se desplaza en pantalla */
+  --ease-drawer:cubic-bezier(0.32,0.72,0,1);   /* superficies grandes, curva iOS */
+  --e-out:cubic-bezier(0.23,1,0.32,1);         /* alias heredado */
+  --e-in-out:cubic-bezier(0.77,0,0.175,1);
+  /* una hoja que se da vuelta: llega, se pasa un poco y se acomoda.
+     El papel tiene inercia; sin ese pasarse de largo parece cartón */
+  --ease-papel:cubic-bezier(0.34,1.24,0.44,1);
+
+  /* papel: dos capas de ruido iluminado. La primera son los pliegues
+     grandes —el papel algo arrugado—, la segunda el grano de la fibra.
+     Van como imagen de fondo, no como filtro, para que el navegador las
+     decodifique una vez y las reutilice en las treinta y tantas caras. */
+  --tex-arruga:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='620' height='620'%3E%3Cfilter id='a' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.009' numOctaves='4' seed='3'/%3E%3CfeDiffuseLighting lighting-color='%23ffffff' surfaceScale='3.2'%3E%3CfeDistantLight azimuth='118' elevation='58'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='620' height='620' filter='url(%23a)' opacity='0.42'/%3E%3C/svg%3E");
+  --tex-grano:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='210' height='210'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='3' seed='9'/%3E%3CfeDiffuseLighting lighting-color='%23ffffff' surfaceScale='0.9'%3E%3CfeDistantLight azimuth='118' elevation='68'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='210' height='210' filter='url(%23g)' opacity='0.24'/%3E%3C/svg%3E");
+
+  /* la altura manda: cada página es vertical (relación ~0.6), y el pliego
+     son dos de esas. Es la proporción de la libreta de referencia */
+  /* el abanico ocupa casi el doble del pliego: la altura tiene que dejarle
+     ese aire a los lados, y por eso también depende del ancho de pantalla */
+  --libro-h:min(430px, 52svh, 42vw);
+  --libro-w:calc(var(--libro-h) * 1.15);
+  --hoja-w:calc(var(--libro-w) / 2);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:"Work Sans",-apple-system,BlinkMacSystemFont,sans-serif;
+  font-kerning:normal;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:clip;
+}
+
+/* ================= portada ================= */
+.hero{
+  position:sticky;
+  top:0;
+  z-index:1;
+  height:100svh;
+  overflow:hidden;
+  isolation:isolate;
+  background:var(--bg);
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+}
+
+/* la perspectiva vive acá y no en el hero: sticky + perspective
+   se llevan mal en Chrome y dejan de pintar la capa */
+.escena3d{
+  position:absolute;
+  inset:0;
+  perspective:1300px;
+  perspective-origin:50% 50%;
+  transform-style:preserve-3d;
+  pointer-events:none;
+}
+
+.wheel-wrap{
+  position:absolute;
+  left:50%;
+  top:calc(var(--top-gap) + var(--r));
+  width:calc(var(--r) * 2);
+  height:calc(var(--r) * 2);
+  transform:translate(-50%,-50%);
+  transform-style:preserve-3d;
+}
+.wheel{
+  position:absolute;
+  inset:0;
+  transform-style:preserve-3d;
+  transform-origin:50% 50%;
+  will-change:transform;
+}
+/* la portada se arma escalonada: nada aparece de golpe */
+.wheel.listo .card img{opacity:1;filter:blur(0)}
+
+.card{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:var(--card);
+  height:calc(var(--card) * 1.45);
+  margin:calc(var(--card) * 1.45 / -2) 0 0 calc(var(--card) / -2);
+  overflow:hidden;
+  background:#f2f0ec;
+  backface-visibility:visible;
+  pointer-events:auto;
+}
+.card img{
+  -webkit-user-drag:none;
+  opacity:0;
+  filter:blur(7px);
+  transition:opacity 520ms var(--ease-out) var(--d,0ms),
+             filter 660ms var(--ease-out) var(--d,0ms);
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+}
+/* rótulo de sección: editorial, y sólo legible en la cara que mira a cámara */
+.card figcaption{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  padding:calc(64px / var(--esc,1)) calc(20px / var(--esc,1)) calc(22px / var(--esc,1));
+  color:#fff;
+  text-align:left;
+  opacity:0;
+  pointer-events:none;
+  background:linear-gradient(to top, rgba(0,0,0,.72) 0%, rgba(0,0,0,.42) 45%, rgba(0,0,0,0) 100%);
+}
+.card figcaption .num{
+  display:block;
+  font-family:"Work Sans",sans-serif;
+  font-size:calc(11px / var(--esc,1));
+  font-weight:500;
+  letter-spacing:.22em;
+  opacity:.75;
+  margin-bottom:calc(9px / var(--esc,1));
+}
+.card figcaption .num::after{
+  content:"";
+  display:block;
+  width:calc(26px / var(--esc,1));
+  height:1px;
+  background:currentColor;
+  opacity:.5;
+  margin-top:calc(7px / var(--esc,1));
+}
+.card figcaption .tit{
+  display:block;
+  font-family:"Young Serif",Georgia,serif;
+  font-size:calc(var(--rot-tit,23px) / var(--esc,1));
+  line-height:1.1;
+  letter-spacing:-.015em;
+  text-wrap:balance;
+  hyphens:auto;
+  overflow-wrap:break-word;
+}
+
+.veil{
+  position:absolute;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  opacity:1;
+  background:
+    radial-gradient(58% 46% at 50% 50%, rgba(255,255,255,.96) 0%, rgba(255,255,255,.88) 45%, rgba(255,255,255,0) 72%),
+    linear-gradient(to bottom, rgba(255,255,255,0) 55%, rgba(255,255,255,.9) 92%);
+}
+
+/* ---------- bloque de texto: centrado de verdad ---------- */
+.content{
+  position:absolute;
+  left:50%;
+  top:52%;
+  transform:translate(-50%,-50%);
+  width:min(820px,92vw);
+  z-index:2;
+  text-align:center;
+  pointer-events:none;
+}
+.content > *{pointer-events:var(--txt-pe,auto)}
+
+.eyebrow{
+  font-weight:500;
+  font-size:.75rem;
+  letter-spacing:.045em;
+  color:var(--muted);
+  margin:0 0 22px;
+}
+h1{
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;
+  font-size:clamp(2.1rem,5.2vw,3.7rem);
+  line-height:1;
+  letter-spacing:-.022em;
+  margin:0 0 16px;
+}
+h1 em{
+  display:block;
+  font-style:normal;
+  font-size:1.42em;
+  line-height:.98;
+  letter-spacing:-.032em;
+  margin-top:.06em;
+}
+.firma{margin:0 0 20px;font-size:1.0625rem}
+.firma b{font-weight:500}
+.firma span{color:var(--muted)}
+.firma span::before{content:"· "}
+.lede{
+  max-width:52ch;
+  margin:0 auto 30px;
+  color:var(--muted);
+  font-size:1.0625rem;
+  line-height:1.62;
+}
+.cta{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  background:var(--ink);
+  color:#fff;
+  text-decoration:none;
+  font-size:.9rem;
+  font-weight:500;
+  letter-spacing:.01em;
+  padding:15px 26px;
+  border-radius:999px;
+  transition:transform 160ms var(--e-out),background-color 160ms ease;
+}
+.cta svg{transition:transform 200ms var(--e-out)}
+@media (hover:hover) and (pointer:fine){
+  .cta:hover{background:#2b2b2b}
+  .cta:hover svg{transform:translateX(4px)}
+}
+.cta:active{transform:scale(.97)}
+
+.controles{
+  position:absolute;
+  left:50%;
+  bottom:clamp(24px,5vh,54px);
+  transform:translateX(-50%);
+  z-index:4;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:16px;
+  opacity:0;
+}
+.indice{
+  margin:0;
+  display:flex;
+  align-items:baseline;
+  gap:10px;
+  pointer-events:none;
+  white-space:nowrap;
+}
+.indice .actual{
+  font-family:"Young Serif",Georgia,serif;
+  font-size:1.5rem;
+  line-height:1;
+}
+.indice .total{
+  font-size:.78rem;
+  letter-spacing:.12em;
+  color:var(--muted);
+}
+
+.senal{
+  position:absolute;
+  left:50%;
+  bottom:5vh;
+  transform:translateX(-50%);
+  z-index:3;
+  margin:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:10px;
+  font-size:.72rem;
+  letter-spacing:.09em;
+  color:var(--muted);
+  opacity:1;
+  pointer-events:none;
+  white-space:nowrap;
+}
+.senal i{
+  display:block;
+  width:1px;
+  height:34px;
+  background:linear-gradient(to bottom, rgba(107,107,107,0) 0%, rgba(107,107,107,.85) 55%, rgba(107,107,107,0) 100%);
+  animation:hilo 2.4s cubic-bezier(0.77,0,0.175,1) infinite;
+  transform-origin:top;
+}
+@keyframes hilo{
+  0%   {transform:scaleY(.25) translateY(-6px);opacity:0}
+  35%  {transform:scaleY(1) translateY(0);opacity:1}
+  70%  {transform:scaleY(1) translateY(10px);opacity:1}
+  100% {transform:scaleY(.25) translateY(20px);opacity:0}
+}
+
+/* ---- controles de sección ---- */
+.flecha{
+  position:absolute;
+  top:45%;
+  z-index:4;
+  width:52px;
+  height:52px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(20,20,20,.14);
+  border-radius:999px;
+  background:rgba(255,255,255,.82);
+  backdrop-filter:blur(6px);
+  color:var(--ink);
+  cursor:pointer;
+  opacity:0;
+  transform:translateY(-50%);
+  transition:background-color 160ms ease,border-color 160ms ease,transform 160ms var(--e-out);
+}
+.flecha[hidden]{display:none}
+.flecha.izq{left:clamp(12px,3vw,40px)}
+.flecha.der{right:clamp(12px,3vw,40px)}
+@media (hover:hover) and (pointer:fine){
+  .flecha:hover{background:#fff;border-color:rgba(20,20,20,.3);transform:translateY(-50%) scale(1.06)}
+}
+.flecha:active{transform:translateY(-50%) scale(.94)}
+.flecha svg{width:16px;height:16px}
+
+.puntos{
+  display:flex;
+  gap:6px;
+  margin:0;
+  padding:0;
+  list-style:none;
+  opacity:0;
+}
+.puntos button{
+  width:22px;
+  height:22px;
+  padding:0;
+  border:0;
+  background:none;
+  cursor:pointer;
+  display:grid;
+  place-items:center;
+}
+.puntos button::after{
+  content:"";
+  width:6px;
+  height:6px;
+  border-radius:999px;
+  background:var(--ink);
+  opacity:.22;
+  transition:opacity 160ms ease,transform 180ms var(--ease-out);
+}
+.puntos button:active::after{transform:scale(.86)}
+.puntos button[aria-current="true"]::after{opacity:1;transform:scale(1.5)}
+@media (hover:hover) and (pointer:fine){
+  .puntos button:hover::after{opacity:.6}
+}
+
+.pista{
+  margin:0;
+  font-size:.72rem;
+  letter-spacing:.08em;
+  color:var(--muted);
+  opacity:0;
+  pointer-events:none;
+  white-space:nowrap;
+}
+
+/* recorrido de scroll que impulsa la transformación */
+.scroll-space{position:relative;z-index:0;height:250svh}
+
+@media (max-width:640px){
+  :root{
+    --r:clamp(140px,42vw,290px);
+    --card:clamp(58px,15vw,92px);
+    --top-gap:6vh;
+  }
+  /* el anillo entero arriba, el texto debajo */
+  .content{
+    top:auto;
+    bottom:7vh;
+    transform:translate(-50%,0);
+    width:calc(100% - 40px);
+  }
+  h1{font-size:clamp(1.85rem,8.2vw,2.5rem)}
+  .eyebrow{font-size:.7rem;margin-bottom:16px}
+  .firma{font-size:.95rem;margin-bottom:16px;line-height:1.4}
+  .firma span{display:block}
+  .firma span::before{content:none}
+  .lede{font-size:.95rem;margin-bottom:24px;max-width:34ch}
+  .veil{
+    background:
+      radial-gradient(46% 26% at 50% 32%, rgba(255,255,255,.9) 0%, rgba(255,255,255,.5) 55%, rgba(255,255,255,0) 78%),
+      linear-gradient(to bottom, rgba(255,255,255,0) 58%, rgba(255,255,255,.88) 86%);
+  }
+  .scroll-space{height:220svh}
+  :root{--rot-tit:17px}
+  .flecha{width:42px;height:42px}
+  .flecha.izq{left:10px}
+  .flecha.der{right:10px}
+  .controles{gap:13px;bottom:clamp(20px,4vh,40px)}
+  .indice .actual{font-size:1.3rem}
+  .pista{font-size:.68rem}
+}
+
+
+/* ============ libreta: la bitácora ============
+   Fondo blanco, como el resto del sitio: acá sólo vive la libreta.
+   La rueda se transforma en ella y la libreta vuelve a ser rueda. */
+.libreta{
+  position:fixed;
+  inset:0;
+  z-index:40;
+  background:var(--bg);
+  opacity:0;
+  transition:opacity 420ms ease;
+  display:grid;
+  grid-template-rows:auto 1fr auto;
+  place-items:center;
+  overflow:hidden;
+}
+.libreta.visible{opacity:1}
+.libreta[hidden]{display:none}
+.libreta:focus{outline:none}
+
+.volver{
+  position:absolute;
+  top:clamp(18px,3.4vh,34px);
+  left:clamp(18px,3.4vw,40px);
+  z-index:3;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  border:0;
+  background:none;
+  padding:9px 13px 9px 9px;
+  border-radius:999px;
+  font-family:"Work Sans",sans-serif;
+  font-size:.74rem;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--muted);
+  cursor:pointer;
+  transition:color 220ms ease, background-color 220ms ease;
+}
+.volver:hover{color:var(--ink);background:rgba(20,18,15,.05)}
+.volver:active{transform:scale(.97)}
+
+.libreta-cab{
+  padding:clamp(62px,9vh,86px) 20px 0;
+  text-align:center;
+  opacity:0;
+  transform:translateY(10px);
+  transition:opacity 520ms ease 260ms, transform 520ms var(--ease-out) 260ms;
+}
+.libreta.abierta .libreta-cab{opacity:1;transform:none}
+.libreta-cab h2{
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;
+  font-size:clamp(1.7rem,3.4vw,2.6rem);
+  line-height:1;
+  margin:0;
+  letter-spacing:-.01em;
+}
+.libreta-cab .folios{
+  margin:11px 0 0;
+  font-size:.72rem;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.libreta-cab .folios b{font-weight:500;color:var(--ink);display:inline-block}
+.libreta-cab .folios b.late{animation:latido 520ms var(--ease-papel)}
+@keyframes latido{
+  0%{transform:none}
+  32%{transform:translateY(-2px) scale(1.14)}
+  100%{transform:none}
+}
+
+/* --- la escena donde vive el libro --- */
+.escena-libro{
+  position:relative;
+  width:100%;
+  display:grid;
+  place-items:center;
+  /* perspectiva corta: es lo que hace que el borde cercano de cada hoja
+     se vea más grande que el lejano. Con una perspectiva larga el abanico
+     queda correcto pero plano, como un recorte */
+  perspective:1120px;
+  perspective-origin:50% 44%;
+}
+/* el envoltorio es lo que viaja desde la lámina de la rueda */
+.vuelo{
+  position:relative;
+  width:var(--libro-w);
+  height:var(--libro-h);
+  transform-origin:75% 50%;      /* el centro de la cara derecha: es la lámina que crece */
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+/* y el libro vive siempre algo girado: no se mira de frente, se mira desde
+   la izquierda. Es esa inclinación la que abre el taco hacia la derecha */
+.libro{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  /* de frente: medido en la referencia, las dos páginas del pliego abierto
+     miden exactamente lo mismo, así que el libro no está girado. El único
+     volumen lo pone la V de las páginas y el abanico */
+  transform:rotateY(0deg) rotateX(2deg);
+  transform-style:preserve-3d;
+}
+
+/* Ya no hay "tapas interiores" bajo las hojas. Eran dos planos opacos
+   quietos, y las hojas del abanico —que se hunden hacia atrás— quedaban
+   unas delante y otras detrás de ellos, apareciendo y desapareciendo al
+   girar. Ese era el resto del defecto de "algo por detrás". No hacen
+   falta: la libreta lleva una hoja de más al final y la primera nunca se
+   devuelve, así que siempre hay papel a ambos lados del pliego. */
+
+/* el papel: color, pliegues y grano. Una sola receta para todo */
+.papel{
+  background-color:#fdfbf6;
+  background-image:var(--tex-arruga), var(--tex-grano);
+  background-size:620px 620px, 210px 210px;
+  background-blend-mode:multiply, multiply;
+  box-shadow:inset 0 0 42px rgba(120,108,86,.09),
+             inset -1px 0 0 rgba(120,105,78,.16);   /* el canto de la hoja: lo que hace legible el taco */
+}
+
+/* El lomo ya no es un elemento. Era un plano suelto en el espacio 3D, justo
+   en el eje de giro, así que cada hoja que pasaba lo atravesaba y se veía
+   el corte: la hoja mitad delante y mitad detrás de la misma sombra. Ese
+   era el defecto de "algo por detrás". El pliegue ahora está pintado sobre
+   cada página, en .cara::after, que es donde corresponde: la sombra del
+   lomo la hace el papel al doblarse, no una cortina colgada en el medio. */
+
+/* --- las hojas --- */
+.hojas{
+  position:absolute;
+  left:50%;
+  top:0;
+  width:50%;
+  height:100%;
+  transform-style:preserve-3d;
+}
+.hoja{
+  position:absolute;
+  inset:0;
+  transform-origin:left center;
+  transform-style:preserve-3d;
+  transition:transform 940ms var(--ease-papel);
+  will-change:transform;
+}
+.cara{
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  border-radius:4px 16px 16px 4px;
+  overflow:hidden;
+}
+/* el papel se apoya en el lomo: siempre algo más oscuro junto al pliegue */
+.cara::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  /* dos luces: la hoja se hunde hacia el lomo y coge brillo en el filo de
+     afuera. Es lo que da la sensación de que el papel está curvado y no
+     es un rectángulo plano pegado al lomo */
+  background:
+    linear-gradient(90deg, rgba(60,52,38,.26), rgba(60,52,38,.07) 11%, rgba(60,52,38,0) 34%),
+    linear-gradient(270deg, rgba(255,255,255,.55), rgba(255,255,255,.12) 9%, rgba(255,255,255,0) 26%);
+  /* --taco lo pone el JS: cuanto más adentro del taco, más apagada la hoja */
+  box-shadow:inset 0 0 0 2000px rgba(60,52,38,var(--taco,0));
+}
+/* el canto: el papel tiene grosor y se ve en el borde de afuera */
+.cara::before{
+  content:"";
+  position:absolute;
+  top:3px;
+  bottom:3px;
+  right:0;
+  width:3px;
+  border-radius:0 16px 16px 0;
+  background:linear-gradient(90deg, rgba(120,105,78,0), rgba(120,105,78,.30));
+  pointer-events:none;
+}
+.cara.verso{
+  transform:rotateY(180deg);
+  border-radius:16px 4px 4px 16px;
+}
+.cara.verso::before{
+  right:auto;
+  left:0;
+  border-radius:16px 0 0 16px;
+  background:linear-gradient(270deg, rgba(120,105,78,0), rgba(120,105,78,.30));
+}
+.cara.verso::after{
+  background:
+    linear-gradient(270deg, rgba(60,52,38,.26), rgba(60,52,38,.07) 11%, rgba(60,52,38,0) 34%),
+    linear-gradient(90deg, rgba(255,255,255,.55), rgba(255,255,255,.12) 9%, rgba(255,255,255,0) 26%);
+}
+
+/* la primera hoja hace de tapa: llega desde la rueda y se abre sola */
+.hoja.tapa .cara.recto{
+  background-color:#f2ede2;
+  box-shadow:inset 0 0 60px rgba(120,105,78,.16), inset -1px 0 0 rgba(120,105,78,.2);
+}
+
+/* la sombra que el libro deja sobre el blanco */
+/* La sombra abarca el abanico entero, no sólo el pliego: es lo que apoya el
+   objeto y le da suelo. Vive fuera del libro y fuera de la perspectiva: si
+   estuviera dentro sería otro plano que las hojas cruzarían al girar. */
+.sombra{
+  position:absolute;
+  left:12%;
+  right:12%;
+  bottom:6%;
+  height:52px;
+  border-radius:50%;
+  background:radial-gradient(closest-side, rgba(60,52,38,.26), rgba(60,52,38,.09) 58%, rgba(60,52,38,0));
+  filter:blur(13px);
+  opacity:0;
+  transition:opacity 620ms ease 420ms;
+  pointer-events:none;
+}
+.libreta.abierta .sombra{opacity:1}
+
+/* --- las dos zonas de clic: pasar hoja hacia un lado o el otro ---
+   Viven fuera de la caja del libro, cubriendo la escena entera. Antes
+   estaban dentro, y como el abanico se extiende una página más a cada
+   lado, las hojas que se ven a los costados quedaban fuera de toda zona:
+   les hacías clic y no pasaba nada. Además el libro entero es ahora
+   transparente al puntero, porque si no las hojas se comen el clic. */
+.zona{
+  position:absolute;
+  top:0;
+  width:50%;
+  height:100%;
+  z-index:80;
+  cursor:pointer;
+  opacity:0;
+  transition:opacity 300ms ease;
+}
+.zona.izq{left:0}
+.zona.der{left:50%}
+.zona[disabled]{cursor:default;pointer-events:none}
+/* Nada de recuadros al pasar el mouse. Antes cada zona pintaba una franja
+   gris al entrar el puntero y aparecía un rectángulo enorme sin relación
+   con la página que se iba a pasar. La señal de que se puede pasar la hoja
+   la da el cursor, y basta. */
+
+.pista-libro{
+  margin:0;
+  padding:0 20px clamp(24px,5vh,54px);
+  font-size:.7rem;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--muted);
+  opacity:0;
+  transition:opacity 520ms ease 620ms;
+}
+.libreta.abierta .pista-libro{opacity:.9}
+
+@media (max-width:640px){
+  :root{--libro-h:min(290px, 36svh, 46vw);--libro-w:calc(var(--libro-h) * 1.15)}
+  .libreta-cab h2{font-size:1.5rem}
+}
+
+/* --- la página: se compone a 300×522 y se escala a la hoja --- */
+.pagina{
+  position:absolute;
+  left:0;
+  top:0;
+  width:300px;
+  height:522px;
+  transform-origin:top left;
+  transform:scale(var(--pg-esc,1));
+  overflow:hidden;
+  z-index:1;
+}
+.pagina.regla{
+  position:fixed;
+  left:-3000px;
+  top:0;
+  transform:none;
+  visibility:hidden;
+  pointer-events:none;
+}
+.pg{
+  position:absolute;
+  inset:0;
+  padding:28px 24px 22px;
+  display:flex;
+  flex-direction:column;
+  color:#2a2723;
+  font-family:"Work Sans",sans-serif;
+}
+.pg-cab{
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+  padding-bottom:8px;
+  margin-bottom:12px;
+  border-bottom:1px solid rgba(20,18,15,.16);
+  flex:0 0 auto;
+}
+.pg-fecha{
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.pg-tit{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#7a756c}
+.pg-tit i{font-style:normal;opacity:.7}
+.pg-cuerpo{flex:1 1 auto;overflow:hidden}
+/* el cuerpo del diario. Es la medida que manda: subirla achica lo que cabe
+   por página y alarga el cuaderno, que es exactamente lo que se busca —una
+   bitácora se lee, no se descifra */
+.pg-cuerpo p{margin:0 0 10px;font-size:13px;line-height:1.52;text-align:justify;hyphens:auto}
+.pg-folio{
+  flex:0 0 auto;
+  padding-top:8px;
+  font-size:10px;
+  letter-spacing:.14em;
+  color:#9a948a;
+  text-align:right;
+}
+
+/* jerarquía: antetítulo pequeño, título grande, y el cuerpo debajo */
+.pg-supra{
+  margin:0 0 6px !important;
+  font-size:10px !important;
+  font-weight:500;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:#a79f92;
+  text-align:left !important;
+}
+.pg-titulo{
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;
+  font-size:27px;
+  line-height:1.06;
+  margin:0 0 10px;
+  letter-spacing:-.01em;
+}
+.pg-portadilla{
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;
+  font-size:34px;
+  line-height:1.03;
+  margin:10px 0 10px;
+  letter-spacing:-.015em;
+}
+.pg-bajada{font-size:13.5px !important;line-height:1.45;color:#6b665e;font-style:italic;text-align:left !important}
+.pg-fechas{margin-top:16px !important;font-size:10.5px !important;letter-spacing:.14em;text-transform:uppercase;color:#9a948a;text-align:left !important}
+.pg-lugar{font-size:10px !important;letter-spacing:.11em;text-transform:uppercase;color:#9a948a;margin-bottom:14px !important;padding-bottom:10px;border-bottom:1px solid rgba(20,18,15,.1);text-align:left !important}
+
+
+/* ============ la repisa de momentos ============ */
+.estante{
+  display:grid;
+  place-items:center;
+  width:100%;
+  padding:0 clamp(16px,4vw,48px);
+}
+.libreta.en-libro .estante{display:none}
+.libreta:not(.en-libro) .escena-libro,
+.libreta:not(.en-libro) .zona,
+.libreta:not(.en-libro) .pista-libro{display:none}
+
+.momentos{
+  display:flex;
+  gap:clamp(22px,4vw,58px);
+  align-items:flex-end;
+  justify-content:center;
+  margin:0;
+  padding:0;
+  list-style:none;
+  perspective:1400px;
+}
+.momentos li{opacity:0;transform:translateY(14px)}
+.libreta.abierta .momentos li{
+  opacity:1;
+  transform:none;
+  transition:opacity 560ms ease var(--d,0ms), transform 620ms var(--ease-out) var(--d,0ms);
+}
+
+/* el cuaderno cerrado: canto de hojas a un lado y tapa de papel */
+.momento{
+  position:relative;
+  display:block;
+  width:clamp(122px,15vw,178px);
+  aspect-ratio:0.72;
+  padding:0;
+  border:0;
+  border-radius:4px 13px 13px 4px;
+  background:none;
+  cursor:pointer;
+  text-align:left;
+  transform-style:preserve-3d;
+  transition:transform 460ms var(--ease-drawer), filter 360ms ease;
+}
+.momento .tapa-libro{
+  position:absolute;
+  inset:0;
+  border-radius:4px 13px 13px 4px;
+  background-color:#f1ece1;
+  background-image:var(--tex-arruga), var(--tex-grano);
+  background-size:620px 620px, 210px 210px;
+  background-blend-mode:multiply, multiply;
+  box-shadow:
+    0 20px 34px -20px rgba(60,52,38,.42),
+    inset 0 0 44px rgba(120,105,78,.14),
+    inset -1px 0 0 rgba(120,105,78,.2);
+  overflow:hidden;
+}
+/* el canto del taco, a la izquierda: es lo que lo hace un libro y no una tarjeta */
+.momento .canto{
+  position:absolute;
+  left:0;
+  top:5%;
+  bottom:5%;
+  width:7px;
+  border-radius:3px 0 0 3px;
+  background:
+    repeating-linear-gradient(180deg, rgba(120,105,78,.16) 0 1px, rgba(255,255,255,0) 1px 3px),
+    linear-gradient(90deg, #fdfbf6, #efe9dd);
+  box-shadow:1px 0 2px rgba(60,52,38,.14);
+}
+.momento .rot{
+  position:absolute;
+  left:20px;
+  right:14px;
+  top:20px;
+}
+.momento .rot .n{
+  display:block;
+  font-size:.6rem;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:#a2998a;
+  margin-bottom:7px;
+}
+.momento .rot .t{
+  display:block;
+  font-family:"Young Serif",Georgia,serif;
+  font-size:clamp(.92rem,1.5vw,1.12rem);
+  line-height:1.12;
+  color:#2a2723;
+}
+.momento .pie{
+  position:absolute;
+  left:20px;
+  right:14px;
+  bottom:16px;
+  font-size:.6rem;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:#a2998a;
+}
+
+.momento[data-estado="abierto"]:hover{transform:translateY(-7px) rotateY(-7deg) scale(1.02)}
+.momento[data-estado="abierto"]:active{transform:translateY(-3px) scale(.995)}
+
+/* los que todavía no llegan */
+.momento[data-estado="bloqueado"]{cursor:default}
+.momento[data-estado="bloqueado"] .tapa-libro{
+  background-color:#f6f4ef;
+  box-shadow:0 12px 22px -18px rgba(60,52,38,.3), inset 0 0 44px rgba(120,105,78,.07);
+}
+.momento[data-estado="bloqueado"] .rot .t,
+.momento[data-estado="bloqueado"] .rot .n,
+.momento[data-estado="bloqueado"] .pie{color:#bdb6a9}
+.momento[data-estado="bloqueado"] .canto{opacity:.45}
+.momento .candado{
+  position:absolute;
+  right:13px;
+  top:16px;
+  width:15px;
+  height:15px;
+  color:#bdb6a9;
+}
+.estante-nota{
+  margin:clamp(22px,4vh,40px) 0 0;
+  font-size:.7rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--muted);
+  text-align:center;
+}
+
+@media (max-width:640px){
+  .momentos{gap:14px}
+  .momento{width:clamp(88px,27vw,124px)}
+  .momento .rot{left:14px;right:10px;top:14px}
+  .momento .pie{left:14px;right:10px;bottom:11px;font-size:.54rem}
+}
+
+/* --- la portadilla de cada semana --- */
+.pg-tapa{justify-content:center}
+.pg-tapa .pg-cuerpo{flex:0 0 auto}
+
+/* --- modo lectura --- */
+.leer{
+  border:0;
+  background:none;
+  padding:0;
+  font:inherit;
+  letter-spacing:inherit;
+  text-transform:inherit;
+  color:var(--ink);
+  cursor:pointer;
+  border-bottom:1px solid rgba(20,18,15,.3);
+}
+.leer:hover{border-bottom-color:var(--ink)}
+
+.lectura{
+  position:absolute;
+  inset:0;
+  z-index:90;
+  background:var(--bg);
+  display:grid;
+  grid-template-rows:1fr auto;
+  place-items:center;
+  padding:clamp(46px,7vh,80px) clamp(18px,4vw,52px) clamp(16px,3vh,32px);
+  animation:entraLectura 320ms var(--ease-out);
+}
+.lectura[hidden]{display:none}
+@keyframes entraLectura{ from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+
+.cerrar-lectura{
+  position:absolute;
+  top:clamp(16px,3vh,30px);
+  right:clamp(16px,3vw,34px);
+  width:32px;
+  height:32px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:999px;
+  background:rgba(20,18,15,.05);
+  color:var(--muted);
+  cursor:pointer;
+  transition:color 200ms ease, background-color 200ms ease;
+}
+.cerrar-lectura:hover{color:var(--ink);background:rgba(20,18,15,.1)}
+
+.lectura-pliego{
+  display:flex;
+  gap:clamp(24px,4vw,64px);
+  align-items:flex-start;
+  justify-content:center;
+  width:100%;
+  max-width:960px;
+  overflow-y:auto;
+  max-height:100%;
+}
+/* la misma página, pero a tamaño de lectura: se sube la tipografía en vez
+   de escalar, para que el texto quede nítido y no ampliado */
+.lectura-pliego .pg{
+  position:relative;
+  inset:auto;
+  width:min(430px,46vw);
+  padding:0;
+  flex:0 1 auto;
+}
+.lectura-pliego .pg-cuerpo{overflow:visible}
+.lectura-pliego .pg-cuerpo p{font-size:17.5px;line-height:1.62;margin-bottom:17px}
+.lectura-pliego .pg-cab{margin-bottom:20px;padding-bottom:11px}
+.lectura-pliego .pg-fecha,.lectura-pliego .pg-tit{font-size:11px}
+.lectura-pliego .pg-portadilla{font-size:44px;margin:6px 0 16px}
+.lectura-pliego .pg-titulo{font-size:34px;margin:0 0 14px}
+.lectura-pliego .pg-supra{font-size:12px !important;margin-bottom:9px !important}
+.lectura-pliego .pg-bajada{font-size:18px !important;line-height:1.55}
+.lectura-pliego .pg-lugar,.lectura-pliego .pg-fechas{font-size:12px !important;margin-bottom:20px !important}
+.lectura-pliego .pg-folio{display:none}
+.lectura-pliego .pg-vacia{opacity:.25}
+
+.lectura-pie{
+  display:flex;
+  align-items:center;
+  gap:22px;
+  margin:18px 0 0;
+  font-size:.72rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.lectura-pie button{
+  border:0;
+  background:none;
+  font:inherit;
+  letter-spacing:inherit;
+  text-transform:inherit;
+  color:var(--muted);
+  cursor:pointer;
+  padding:5px 11px;
+  border-radius:999px;
+  transition:color 200ms ease, background-color 200ms ease;
+}
+.lectura-pie button:hover:not(:disabled){color:var(--ink);background:rgba(20,18,15,.06)}
+.lectura-pie button:disabled{opacity:.3;cursor:default}
+
+@media (max-width:760px){
+  .lectura-pliego{flex-direction:column;align-items:center;gap:34px}
+  .lectura-pliego .pg{width:min(430px,88vw)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  /* se conserva lo que ayuda a entender —opacidad y color— y se quita
+     todo lo que se desplaza o escala */
+  .cta svg{transition:none}
+  .cta{transition:background-color 160ms ease}
+  .cta:active{transform:none}
+  .senal i{animation:none;opacity:.55}
+  .card img{transition:opacity 260ms ease;filter:none}
+  .flecha:active,.puntos button:active::after{transform:none}
+  .hoja{transition:none !important}
+  .libreta-cab{transition:opacity 200ms ease;transform:none}
+}
+
+/* ============ sala de antecedentes ============
+   La primera sección deja de ser una portada muda: es la carpeta con los
+   antecedentes del centro de práctica. Tres pestañas —la organización,
+   cómo se organiza y en qué trabaja— sobre el mismo papel del resto del
+   sitio. No hay cajas negras: hay papel, filetes y jerarquía tipográfica. */
+.sala{
+  position:fixed;
+  inset:0;
+  z-index:40;
+  background:var(--bg);
+  opacity:0;
+  transition:opacity 420ms ease;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.sala.visible{opacity:1}
+.sala[hidden]{display:none}
+.sala:focus{outline:none}
+
+.sala-marco{
+  width:min(1080px, 92vw);
+  margin:0 auto;
+  padding:clamp(78px,10vh,116px) 0 clamp(70px,12vh,130px);
+}
+
+.sala-cab{
+  opacity:0;
+  transform:translateY(10px);
+  transition:opacity 520ms ease 200ms, transform 560ms var(--ease-out) 200ms;
+}
+.sala.abierta .sala-cab{opacity:1;transform:none}
+.membrete{
+  display:flex;
+  align-items:center;
+  gap:clamp(13px,1.8vw,20px);
+}
+.membrete img{
+  height:clamp(48px,5.6vw,68px);
+  width:auto;
+  display:block;
+  flex:0 0 auto;
+}
+.membrete .rotulo{
+  padding-left:clamp(13px,1.8vw,20px);
+  border-left:1px solid rgba(20,18,15,.18);
+}
+@media (max-width:520px){
+  .membrete{gap:11px}
+  .membrete .rotulo{padding-left:11px;letter-spacing:.16em}
+}
+.sala-cab .rotulo{
+  margin:0;
+  font-size:.68rem;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.sala-cab h2{
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;
+  font-size:clamp(1.9rem,4.6vw,3.35rem);
+  line-height:1.02;
+  letter-spacing:-.02em;
+  margin:.34em 0 0;
+  max-width:16ch;
+}
+.sala-cab h2 em{font-style:normal;display:block;color:var(--muted)}
+.sala-cab .filete{
+  margin:clamp(26px,4vh,40px) 0 0;
+  border:0;
+  border-top:1px solid rgba(20,18,15,.14);
+}
+
+/* --- el menú: tres láminas en abanico --- */
+.abanico{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:clamp(8px,1.4vw,24px);
+  perspective:1250px;
+  perspective-origin:50% 46%;
+  margin:clamp(30px,5vh,52px) 0 clamp(26px,4vh,44px);
+  opacity:0;
+  transform:translateY(14px);
+  transition:opacity 620ms ease 300ms, transform 720ms var(--ease-out) 300ms;
+}
+.sala.abierta .abanico{opacity:1;transform:none}
+
+.lamina{
+  position:relative;
+  flex:1 1 0;
+  min-width:0;
+  max-width:352px;
+  aspect-ratio:4 / 3;
+  border:0;
+  padding:0;
+  background:#f2f0ec;
+  overflow:hidden;
+  cursor:pointer;
+  transform-style:preserve-3d;
+  transition:transform 680ms var(--ease-drawer),
+             filter 460ms ease,
+             opacity 460ms ease,
+             box-shadow 520ms ease;
+}
+.lamina img{width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none}
+
+/* el arco: la del medio de frente, las de los lados girando hacia afuera */
+.lamina:nth-child(1){transform:rotateY(15deg) rotate(-2.4deg) translateY(16px) scale(.93)}
+.lamina:nth-child(2){transform:translateY(-8px) scale(1.03);z-index:2}
+.lamina:nth-child(3){transform:rotateY(-15deg) rotate(2.4deg) translateY(16px) scale(.93)}
+
+/* la que no está elegida se apaga y retrocede */
+.lamina[aria-selected="false"]{filter:grayscale(.72) brightness(1.06);opacity:.66}
+.lamina[aria-selected="true"]{
+  filter:none;
+  opacity:1;
+  box-shadow:0 26px 52px -30px rgba(40,34,24,.55);
+}
+.lamina:nth-child(1)[aria-selected="true"]{transform:rotateY(9deg) rotate(-1.4deg) translateY(4px) scale(1)}
+.lamina:nth-child(2)[aria-selected="true"]{transform:translateY(-14px) scale(1.07)}
+.lamina:nth-child(3)[aria-selected="true"]{transform:rotateY(-9deg) rotate(1.4deg) translateY(4px) scale(1)}
+.lamina:hover{filter:none;opacity:1}
+.lamina:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+
+/* el rótulo, calcado del de las caras del prisma */
+.lamina .rotulo{
+  position:absolute;
+  left:0;right:0;bottom:0;
+  padding:56px clamp(14px,1.6vw,20px) clamp(14px,1.6vw,19px);
+  color:#fff;
+  text-align:left;
+  background:linear-gradient(to top, rgba(0,0,0,.74) 0%, rgba(0,0,0,.42) 46%, rgba(0,0,0,0) 100%);
+  text-shadow:0 1px 3px rgba(0,0,0,.5), 0 2px 16px rgba(0,0,0,.4);
+}
+.lamina .num{
+  display:block;
+  font-family:"Work Sans",sans-serif;
+  font-size:.62rem;
+  font-weight:500;
+  letter-spacing:.22em;
+  opacity:.8;
+  margin-bottom:8px;
+}
+.lamina .num::after{
+  content:"";display:block;width:24px;height:1px;background:currentColor;opacity:.55;margin-top:7px;
+}
+.lamina .tit{
+  display:block;
+  font-family:"Young Serif",Georgia,serif;
+  font-size:clamp(.95rem,1.5vw,1.24rem);
+  line-height:1.1;
+  letter-spacing:-.015em;
+  text-wrap:balance;
+}
+
+/* --- la barra: el mismo menú, reducido, cuando el abanico queda arriba --- */
+.barra-min{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:5;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:clamp(2px,.8vw,10px);
+  padding:9px clamp(12px,3vw,26px);
+  background:rgba(255,255,255,.9);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(20,18,15,.1);
+  transform:translateY(-101%);
+  transition:transform 460ms var(--ease-drawer);
+  overflow-x:auto;
+  scrollbar-width:none;
+}
+.barra-min::-webkit-scrollbar{display:none}
+.barra-min.viva{transform:none}
+.pestana{
+  display:inline-flex;
+  align-items:baseline;
+  gap:9px;
+  flex:0 0 auto;
+  white-space:nowrap;
+  border:0;
+  background:none;
+  padding:10px 15px 11px;
+  border-radius:3px;
+  font-family:"Work Sans",sans-serif;
+  font-size:.72rem;
+  letter-spacing:.11em;
+  text-transform:uppercase;
+  color:var(--muted);
+  cursor:pointer;
+  position:relative;
+  transition:color 240ms ease, background-color 240ms ease;
+}
+.pestana b{font-weight:500;font-size:.63rem;letter-spacing:.12em;opacity:.55}
+.pestana::after{
+  content:"";
+  position:absolute;
+  left:15px;right:15px;bottom:4px;
+  height:1px;
+  background:var(--ink);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform 420ms var(--ease-drawer);
+}
+.pestana:hover{color:var(--ink);background:rgba(20,18,15,.04)}
+.pestana[aria-current="true"]{color:var(--ink)}
+.pestana[aria-current="true"] b{opacity:1}
+.pestana[aria-current="true"]::after{transform:scaleX(1)}
+
+.apartado{padding-top:clamp(18px,3vh,30px)}
+.apartado[hidden]{display:none}
+.apartado > *{
+  opacity:0;
+  transform:translateY(12px);
+  animation:entraPliego 620ms var(--ease-out) forwards;
+  animation-delay:var(--d,0ms);
+}
+@keyframes entraPliego{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){
+  .apartado > *{animation-duration:1ms;animation-delay:0ms}
+}
+
+/* --- piezas tipográficas comunes --- */
+.sala h3{
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;
+  font-size:clamp(1.25rem,2.5vw,1.72rem);
+  line-height:1.14;
+  letter-spacing:-.012em;
+  margin:0 0 .5em;
+}
+.sala p{font-size:clamp(.95rem,1.15vw,1.02rem);line-height:1.62;margin:0 0 1.05em;color:#2a2926}
+.sala .lede{
+  font-size:clamp(1.06rem,1.7vw,1.32rem);
+  line-height:1.5;
+  color:var(--ink);
+  max-width:56ch;
+}
+.antetitulo{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  margin:clamp(44px,7vh,78px) 0 clamp(18px,2.6vh,26px);
+  font-size:.68rem;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.antetitulo::after{content:"";flex:1;height:1px;background:rgba(20,18,15,.13)}
+.antetitulo i{font-style:normal;font-weight:500;color:var(--ink)}
+
+/* ficha institucional: dos columnas de datos duros */
+.ficha{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(268px,1fr));
+  gap:0;
+  border-top:1px solid rgba(20,18,15,.12);
+  border-left:1px solid rgba(20,18,15,.12);
+}
+.ficha div{
+  padding:clamp(15px,2.2vw,21px);
+  border-right:1px solid rgba(20,18,15,.12);
+  border-bottom:1px solid rgba(20,18,15,.12);
+}
+.ficha dt{
+  font-size:.63rem;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:0 0 8px;
+}
+.ficha dd{margin:0;font-size:.97rem;line-height:1.4}
+
+/* el bloque de propósito: papel con textura, cita grande */
+.proposito{
+  padding:clamp(30px,5vw,54px);
+  background-color:#f6f3ec;
+  background-image:var(--tex-arruga), var(--tex-grano);
+  background-size:620px 620px, 210px 210px;
+  background-blend-mode:multiply, multiply;
+}
+.proposito p{
+  font-family:"Young Serif",Georgia,serif;
+  font-size:clamp(1.14rem,2.1vw,1.5rem);
+  line-height:1.42;
+  color:var(--ink);
+  margin:0;
+  max-width:44ch;
+}
+.proposito .fuente{
+  font-family:"Work Sans",sans-serif;
+  font-size:.66rem;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:22px 0 0;
+}
+
+/* las tres líneas de trabajo y otras listas numeradas */
+.lineas{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(232px,1fr));
+  gap:clamp(20px,3vw,42px);
+  margin:0;padding:0;list-style:none;
+}
+.lineas li{border-top:1px solid rgba(20,18,15,.16);padding-top:16px}
+.lineas b{
+  display:block;
+  font-size:.64rem;
+  letter-spacing:.2em;
+  color:var(--muted);
+  font-weight:500;
+  margin-bottom:9px;
+}
+.lineas h4{
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;
+  font-size:1.02rem;
+  line-height:1.2;
+  margin:0 0 .5em;
+}
+.lineas p{font-size:.88rem;line-height:1.55;color:#54524d;margin:0}
+
+/* cifras */
+.cifras{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:clamp(18px,3vw,40px);
+  margin:0;padding:0;list-style:none;
+}
+.cifras li{border-top:1px solid rgba(20,18,15,.16);padding-top:14px}
+.cifras strong{
+  display:block;
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;
+  font-size:clamp(1.7rem,3.4vw,2.45rem);
+  line-height:1;
+  letter-spacing:-.02em;
+}
+.cifras span{
+  display:block;
+  margin-top:10px;
+  font-size:.7rem;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:var(--muted);
+  line-height:1.4;
+}
+
+/* directorio */
+.directorio{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(196px,1fr));
+  gap:clamp(18px,2.6vw,34px);
+  margin:0;padding:0;list-style:none;
+}
+.directorio li{border-top:1px solid rgba(20,18,15,.16);padding-top:13px}
+.directorio b{display:block;font-weight:500;font-size:.95rem;margin-bottom:5px}
+.directorio span{font-size:.8rem;line-height:1.45;color:#63615c}
+
+/* mapa */
+.mapa{
+  display:grid;
+  grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);
+  gap:clamp(20px,3vw,38px);
+  align-items:stretch;
+}
+.mapa-marco{
+  position:relative;
+  min-height:clamp(280px,42vh,420px);
+  border:1px solid rgba(20,18,15,.14);
+  overflow:hidden;
+  background:#f1efea;
+}
+.mapa-marco iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(1) contrast(1.02)}
+.mapa-marco:hover iframe{filter:grayscale(0)}
+.mapa-marco iframe{transition:filter 520ms ease}
+.mapa-datos{display:flex;flex-direction:column;justify-content:center;gap:20px}
+.mapa-datos div{border-top:1px solid rgba(20,18,15,.16);padding-top:12px}
+.mapa-datos dt{
+  font-size:.63rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin:0 0 7px;
+}
+.mapa-datos dd{margin:0;font-size:.95rem;line-height:1.45}
+.mapa-datos a{color:var(--ink);text-decoration:none;border-bottom:1px solid rgba(20,18,15,.28)}
+.mapa-datos a:hover{border-bottom-color:var(--ink)}
+/* referencias en APA: sangría francesa y sin viñeta */
+.referencias{
+  margin:0;
+  padding:0;
+  list-style:none;
+  max-width:76ch;
+}
+.referencias li{
+  padding-left:2.2em;
+  text-indent:-2.2em;
+  margin-bottom:.95em;
+  font-size:.87rem;
+  line-height:1.62;
+  color:#2a2926;
+}
+.referencias li:last-child{margin-bottom:0}
+.referencias em{font-style:italic}
+.referencias a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(20,18,15,.24)}
+.referencias a:hover{border-bottom-color:var(--ink)}
+.cita{font-size:.72rem;letter-spacing:.02em;color:var(--muted);font-style:normal}
+
+.pie-nota{font-size:.78rem;line-height:1.5;color:var(--muted);font-style:italic;max-width:64ch}
+
+/* ============ organigrama ============
+   Cinco ramas en columnas, cada una con su espina. Sin cajas negras:
+   el peso lo hace la tipografía y el filete. El recorrido propio se
+   enciende y todo lo demás baja a un susurro. */
+.orga{position:relative}
+.orga-nivel{
+  display:flex;
+  justify-content:center;
+  gap:clamp(10px,1.8vw,26px);
+  flex-wrap:wrap;
+  position:relative;
+}
+.orga-nivel + .orga-nivel{margin-top:30px}
+.orga-nivel::before{
+  content:"";
+  position:absolute;
+  left:50%;top:-30px;
+  width:1px;height:30px;
+  background:rgba(20,18,15,.2);
+}
+.orga-nivel:first-child::before{display:none}
+
+/* el bus: la barra que reparte de la gerencia a las cinco ramas */
+.orga-bus{
+  position:relative;
+  height:34px;
+  margin:0 8%;
+}
+.orga-bus::before{
+  content:"";position:absolute;left:50%;top:0;width:1px;height:17px;background:rgba(20,18,15,.2);
+}
+.orga-bus::after{
+  content:"";position:absolute;left:0;right:0;top:17px;height:1px;background:rgba(20,18,15,.2);
+}
+
+.ramas{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  grid-template-rows:auto auto auto;
+  gap:0 clamp(8px,1.4vw,20px);
+}
+.rama{
+  position:relative;
+  grid-row:1 / span 3;
+  display:grid;
+  grid-template-rows:subgrid;
+  gap:28px 0;
+  padding-top:0;
+}
+.rama::before{
+  content:"";
+  position:absolute;
+  left:50%;top:-17px;bottom:26px;
+  width:1px;
+  background:rgba(20,18,15,.16);
+  z-index:0;
+}
+.gestores{display:flex;flex-direction:column;gap:14px}
+
+.nodo{
+  position:relative;
+  z-index:1;
+  display:block;
+  background:var(--bg);
+  border:1px solid rgba(20,18,15,.15);
+  padding:12px 13px 13px;
+  text-align:left;
+  transition:opacity 420ms ease, border-color 300ms ease, background-color 300ms ease, transform 300ms var(--ease-out);
+}
+.nodo .nombre{display:block;font-weight:500;font-size:.86rem;line-height:1.25;letter-spacing:-.005em}
+.nodo .cargo{
+  display:block;margin-top:6px;
+  font-size:.6rem;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);line-height:1.45;
+}
+.nodo.hueco{border-style:dashed;border-color:rgba(20,18,15,.1);background:none}
+.nodo.hueco .cargo{color:rgba(20,18,15,.3)}
+.nodo.cupula{
+  border-color:var(--ink);
+  padding:16px 20px 17px;
+  min-width:min(260px,72vw);
+  text-align:center;
+}
+.nodo.cupula .nombre{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:1.12rem}
+.orga-nivel .nodo{min-width:min(196px,72vw)}
+
+/* el recorrido propio */
+.nodo.yo{background:var(--ink);border-color:var(--ink);color:#fff}
+.nodo.yo .cargo{color:rgba(255,255,255,.66)}
+.orga .rama::before,.orga .orga-bus::before,.orga .orga-bus::after,.orga .orga-nivel::before{transition:opacity 420ms ease}
+
+/* ============ áreas y proyectos ============ */
+.area{margin-top:clamp(48px,7vh,84px)}
+.area-cab{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);
+  gap:clamp(18px,3vw,44px);
+  align-items:start;
+  padding-top:20px;
+  border-top:1px solid var(--ink);
+}
+.area-cab .num{
+  font-size:.65rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;
+}
+.area-cab h3{margin:0}
+.area-cab p{margin:0;font-size:.92rem;line-height:1.6;color:#54524d}
+
+.proyectos{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(238px,1fr));
+  gap:0;
+  border-top:1px solid rgba(20,18,15,.13);
+  border-left:1px solid rgba(20,18,15,.13);
+  margin-top:clamp(24px,3.6vh,38px);
+  list-style:none;padding:0;
+}
+.proyecto{
+  background:var(--bg);
+  border-right:1px solid rgba(20,18,15,.13);
+  border-bottom:1px solid rgba(20,18,15,.13);
+  padding:clamp(16px,2.2vw,22px);
+  display:flex;flex-direction:column;gap:11px;
+  transition:background-color 320ms ease;
+}
+.proyecto:hover{background:#faf8f4}
+.proyecto h4{
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;font-size:1rem;line-height:1.16;margin:0;letter-spacing:-.01em;
+}
+.proyecto .aliado{
+  font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);
+}
+.proyecto .donde{font-size:.83rem;line-height:1.45;color:#54524d;margin:0}
+.proyecto .dato{
+  margin-top:auto;padding-top:11px;border-top:1px solid rgba(20,18,15,.11);
+  font-size:.74rem;color:#54524d;
+}
+.proyecto .dato b{font-weight:500;color:var(--ink)}
+.proyecto.mio{background:#f6f3ec}
+.proyecto.mio:hover{background:#f2eee5}
+.marca{
+  align-self:flex-start;
+  display:inline-flex;align-items:center;gap:7px;
+  font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;
+  background:var(--ink);color:#fff;padding:5px 9px;border-radius:2px;
+}
+.marca::before{content:"";width:5px;height:5px;border-radius:50%;background:#fff}
+
+@media (max-width:820px){
+  .mapa{grid-template-columns:1fr}
+  .area-cab{grid-template-columns:1fr;gap:14px}
+  .ramas{grid-template-columns:1fr;gap:26px 0}
+  .rama{grid-row:auto;display:block;padding-left:22px}
+  .rama::before{left:6px;top:0;bottom:0}
+  .rama > .nodo{margin-bottom:14px}
+  .orga-bus{margin:0;height:26px}
+  .orga-bus::after{left:6px;right:auto;width:1px;height:9px;top:17px}
+}
+@media (max-width:640px){
+  /* en el teléfono el abanico se abre menos y las láminas se acuestan:
+     tres imágenes de 4:3 en 90vw serían tres estampillas */
+  .abanico{gap:6px;perspective:900px}
+  .lamina{aspect-ratio:3 / 4}
+  .lamina:nth-child(1){transform:rotateY(19deg) rotate(-2deg) translateY(12px) scale(.9)}
+  .lamina:nth-child(3){transform:rotateY(-19deg) rotate(2deg) translateY(12px) scale(.9)}
+  .lamina .rotulo{padding:40px 9px 11px}
+  .lamina .num{font-size:.52rem;letter-spacing:.14em;margin-bottom:5px}
+  .lamina .num::after{width:16px;margin-top:5px}
+  .lamina .tit{font-size:clamp(.68rem,3.1vw,.9rem);line-height:1.12;hyphens:auto}
+  .barra-min{justify-content:flex-start;padding-left:clamp(12px,3vw,26px)}
+  /* con la barra arriba, el botón de volver baja para no chocar con ella */
+  .sala.con-barra .volver{top:56px;background:rgba(255,255,255,.92)}
+
+  /* la tabla de roles no cabe en cuatro columnas: se apila por persona */
+  .jornada.roles,
+  .jornada.roles tbody,
+  .jornada.roles tr,
+  .jornada.roles td{display:block;width:100%}
+  .jornada.roles thead{display:none}
+  .jornada.roles tr{border-bottom:1px dotted rgba(60,52,38,.32);padding:15px 0}
+  .jornada.roles tr:last-child{border-bottom:0}
+  .jornada.roles td{border:0;padding:2px 0}
+  .jornada.roles td:first-child{
+    font-size:.58rem;letter-spacing:.16em;color:#7d7464;margin-bottom:7px;font-weight:400;
+  }
+}
+@media (max-width:560px){
+  .sala-marco{width:88vw}
+  .pestana{padding:9px 10px 10px;font-size:.66rem}
+}
+
+/* el botón de volver acompaña el scroll de la sala y flota sobre la barra */
+.sala .volver{
+  position:fixed;
+  top:14px;
+  left:clamp(12px,3vw,30px);
+  z-index:7;
+  background:rgba(255,255,255,.86);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+.sala .volver:hover{background:rgba(20,18,15,.06)}
+
+
+/* ============ expediente: el acuerdo de trabajo ============
+   El documento oficial existe y está enlazado. Esta es la otra versión:
+   el mismo contenido pasado por la máquina de escribir, con sus marcas
+   de fluorescente y sus notas al margen. Papel manila,
+   monoespaciada y una sola tinta de color. */
+.exp{
+  --manila:#efe9dc;
+  --fluor:#ffe14d;
+  --fluor2:#ffab4a;
+  --tinta:#1b1a17;
+  --mono:"Courier Prime","Courier New",ui-monospace,monospace;
+}
+
+/* la portada del expediente */
+.exp-tapa{
+  position:relative;
+  padding:clamp(26px,4.4vw,46px);
+  background-color:var(--manila);
+  background-image:var(--tex-arruga), var(--tex-grano);
+  background-size:620px 620px, 210px 210px;
+  background-blend-mode:multiply, multiply;
+  border:1px solid rgba(60,52,38,.24);
+  font-family:var(--mono);
+}
+.exp-tapa::after{
+  content:"";
+  position:absolute;
+  left:clamp(14px,2.4vw,26px);
+  top:0;bottom:0;
+  width:1px;
+  background:rgba(60,52,38,.22);
+}
+.exp-tapa .clas{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 18px;
+  align-items:center;
+  font-size:.63rem;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:#6b6252;
+  margin:0 0 clamp(20px,3vh,30px);
+}
+.exp-tapa h3{
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:clamp(1.3rem,3.2vw,2.1rem);
+  line-height:1.08;
+  letter-spacing:-.01em;
+  text-transform:uppercase;
+  margin:0;
+  color:var(--tinta);
+}
+.exp-tapa .sub{
+  font-family:var(--mono);
+  font-size:.8rem;
+  line-height:1.5;
+  color:#5c5446;
+  margin:12px 0 0;
+  max-width:52ch;
+}
+
+/* el sello: tinta gastada, girado */
+.sello{
+  position:absolute;
+  right:clamp(16px,3vw,34px);
+  top:clamp(16px,3vw,30px);
+  transform:rotate(-8deg);
+  border:2px solid rgba(27,26,23,.5);
+  border-radius:3px;
+  padding:7px 12px 6px;
+  font-family:var(--mono);
+  font-size:.6rem;
+  font-weight:700;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  color:rgba(27,26,23,.52);
+  line-height:1.25;
+  text-align:center;
+  opacity:.85;
+}
+.sello span{display:block;font-size:.52rem;font-weight:400;letter-spacing:.14em;opacity:.8}
+@media (max-width:640px){.sello{position:static;display:inline-block;margin-bottom:16px;transform:rotate(-3deg)}}
+
+/* el conmutador de versiones */
+.versiones{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:clamp(22px,3.4vh,34px) 0 clamp(18px,2.6vh,26px);
+}
+.version{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  border:1px solid rgba(20,18,15,.22);
+  background:none;
+  padding:10px 16px;
+  font-family:var(--mono);
+  font-size:.68rem;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:var(--muted);
+  cursor:pointer;
+  transition:color 240ms ease, background-color 240ms ease, border-color 240ms ease;
+}
+.version:hover{color:var(--ink);border-color:rgba(20,18,15,.45)}
+.version[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.version b{font-weight:700;opacity:.6}
+.version[aria-selected="true"] b{opacity:.8}
+
+.vista[hidden]{display:none}
+
+/* --- la hoja mecanografiada --- */
+.folio{
+  position:relative;
+  margin-top:clamp(22px,3.4vh,34px);
+  padding:clamp(30px,5vw,64px) clamp(22px,4.4vw,60px) clamp(34px,5vh,60px);
+  background-color:#fbf8f1;
+  background-image:var(--tex-grano);
+  background-size:210px 210px;
+  background-blend-mode:multiply;
+  border:1px solid rgba(60,52,38,.2);
+  box-shadow:0 30px 60px -46px rgba(60,52,38,.6);
+  font-family:var(--mono);
+  color:var(--tinta);
+}
+/* el margen impreso de la carpeta */
+.folio::before{
+  content:"";
+  position:absolute;
+  left:clamp(12px,2.2vw,30px);
+  top:0;bottom:0;
+  width:3px;
+  border-left:1px solid rgba(60,52,38,.28);
+  border-right:1px solid rgba(60,52,38,.14);
+}
+
+.exp-sec{margin-top:clamp(34px,5.4vh,60px)}
+.exp-sec:first-of-type{margin-top:0}
+.exp-sec > h4{
+  font-family:var(--mono);
+  font-weight:700;
+  font-size:.78rem;
+  letter-spacing:.2em;
+  text-transform:uppercase;
+  margin:0 0 18px;
+  padding-bottom:9px;
+  border-bottom:1px solid rgba(60,52,38,.3);
+  display:flex;
+  gap:12px;
+  align-items:baseline;
+}
+.exp-sec > h4 i{font-style:normal;opacity:.45;font-weight:400}
+
+.exp p, .exp li{font-family:var(--mono);font-size:.83rem;line-height:1.72;color:var(--tinta)}
+.exp .folio p{margin:0 0 1em}
+.exp-lista{margin:0;padding:0;list-style:none}
+.exp-lista li{
+  position:relative;
+  padding-left:26px;
+  margin-bottom:14px;
+}
+.exp-lista li::before{
+  content:"—";
+  position:absolute;left:0;top:0;
+  opacity:.5;
+}
+
+/* campos: etiqueta mecanografiada y valor sobre línea de puntos */
+.campos{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(228px,1fr));
+  gap:clamp(14px,2.4vw,28px);
+}
+.campo{border-bottom:1px dotted rgba(60,52,38,.45);padding-bottom:9px}
+.campo dt{
+  font-size:.6rem;
+  letter-spacing:.17em;
+  text-transform:uppercase;
+  color:#7d7464;
+  margin:0 0 7px;
+}
+.campo dd{margin:0;font-size:.83rem;line-height:1.45;word-break:break-word}
+
+/* fluorescente: dos pasadas de plumón, con el borde algo sucio */
+mark.fluor{
+  background:linear-gradient(101deg,
+      rgba(255,225,77,0) 0%, var(--fluor) 3%, var(--fluor) 97%, rgba(255,225,77,0) 100%);
+  color:inherit;
+  padding:1px 2px;
+  box-decoration-break:clone;
+  -webkit-box-decoration-break:clone;
+}
+mark.fluor.dos{
+  background:linear-gradient(99deg,
+      rgba(255,171,74,0) 0%, var(--fluor2) 3%, var(--fluor2) 97%, rgba(255,171,74,0) 100%);
+}
+
+/* la ficha de jornada, como una tarjeta de reloj */
+.jornada{
+  width:100%;
+  border-collapse:collapse;
+  font-family:var(--mono);
+  font-size:.8rem;
+}
+.jornada th{
+  text-align:left;
+  font-weight:400;
+  font-size:.58rem;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:#7d7464;
+  padding:0 14px 9px 0;
+  border-bottom:1px solid rgba(60,52,38,.3);
+}
+.jornada td{padding:11px 14px 11px 0;border-bottom:1px dotted rgba(60,52,38,.32)}
+.jornada tr:last-child td{border-bottom:0}
+.jornada td:first-child{font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+
+/* la línea de tiempo de los plazos */
+.plazos{
+  margin:22px 0 0;padding:0;list-style:none;
+  border-left:1px solid rgba(60,52,38,.32);
+}
+.plazos li{position:relative;padding:0 0 20px 24px;font-size:.8rem;line-height:1.6}
+.plazos li:last-child{padding-bottom:0}
+.plazos li::before{
+  content:"";position:absolute;left:-4px;top:7px;
+  width:7px;height:7px;background:var(--tinta);border-radius:50%;
+}
+.plazos b{display:block;font-weight:700;font-size:.6rem;letter-spacing:.17em;text-transform:uppercase;margin-bottom:5px}
+
+/* nota al margen: la pastilla negra del cartel, con su hilo */
+.nota{
+  position:relative;
+  display:block;
+  margin:20px 0 22px;
+  padding:12px 17px;
+  background:var(--tinta);
+  color:#fff;
+  border-radius:999px;
+  font-family:var(--mono);
+  font-size:.66rem;
+  line-height:1.5;
+  letter-spacing:.03em;
+  max-width:44ch;
+}
+@media (min-width:1180px){
+  .nota{
+    position:absolute;
+    right:calc(-1 * clamp(150px,17vw,240px));
+    width:clamp(140px,16vw,225px);
+    max-width:none;
+    margin:0;
+    border-radius:16px;
+  }
+  .nota::before{
+    content:"";
+    position:absolute;
+    left:-26px;top:50%;
+    width:26px;height:1px;
+    background:rgba(27,26,23,.42);
+  }
+  .con-nota{position:relative}
+}
+
+/* firmas */
+.firmas{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:clamp(26px,4vw,48px);
+  margin-top:clamp(38px,6vh,68px);
+  padding-top:clamp(24px,4vh,40px);
+  border-top:1px solid rgba(60,52,38,.3);
+}
+.firma-linea{border-top:1px solid var(--tinta);padding-top:10px;margin-top:56px}
+.firma-linea b{display:block;font-family:var(--mono);font-size:.8rem;font-weight:700}
+.firma-linea span{
+  display:block;margin-top:6px;
+  font-family:var(--mono);font-size:.58rem;letter-spacing:.16em;text-transform:uppercase;color:#7d7464;
+}
+
+.folio-pie{
+  display:flex;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  margin:clamp(30px,4.6vh,48px) 0 0;
+  padding-top:14px;
+  border-top:1px solid rgba(60,52,38,.22);
+  font-family:var(--mono);
+  font-size:.6rem;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  color:#7d7464;
+}
+
+/* --- la versión Word --- */
+.docu{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:clamp(18px,2.6vh,26px);
+  margin-top:clamp(22px,3.4vh,34px);
+}
+.docu-marco{
+  position:relative;
+  width:100%;
+  aspect-ratio:1 / 1.16;
+  max-height:78vh;
+  border:1px solid rgba(20,18,15,.16);
+  background:#f1efea;
+  overflow:hidden;
+}
+.docu-marco iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.docu-pie{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:14px 22px;
+}
+.enlace-doc{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  border:1px solid var(--ink);
+  background:var(--ink);
+  color:#fff;
+  text-decoration:none;
+  padding:12px 20px;
+  font-size:.7rem;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  transition:opacity 240ms ease;
+}
+.enlace-doc:hover{opacity:.82}
+
+
+/* ============ la hoja: el acuerdo como cartel navegable ============
+   Una lámina de 900 x 1640 que se recorre con la mano y se acerca con
+   la rueda. Todo lo que va encima está en píxeles de esa lámina, así el
+   zoom no descuadra nada: la hoja entera es una sola imagen que crece. */
+.visor{
+  position:relative;
+  height:min(76svh, 860px);
+  margin-top:clamp(16px,2.4vh,24px);
+  background:#e9e7e2;
+  border:1px solid rgba(20,18,15,.18);
+  overflow:hidden;
+  cursor:grab;
+  touch-action:none;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.visor.agarrando{cursor:grabbing}
+.visor.gigante{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  height:auto;
+  margin:0;
+  border:0;
+}
+
+.cartel{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:900px;
+  height:2080px;
+  margin:-1040px 0 0 -450px;
+  transform-origin:50% 50%;
+  background:#fdfcf8;
+  box-shadow:0 30px 70px -40px rgba(40,34,24,.7);
+  font-family:var(--mono);
+  color:#141310;
+  will-change:transform;
+}
+.cartel *{box-sizing:border-box}
+
+/* mandos del visor */
+.mandos{
+  position:absolute;
+  right:12px;
+  top:12px;
+  z-index:3;
+  display:flex;
+  align-items:center;
+  gap:2px;
+  background:rgba(255,255,255,.92);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(20,18,15,.16);
+  border-radius:999px;
+  padding:4px;
+}
+.mando{
+  border:0;background:none;
+  width:32px;height:32px;
+  display:grid;place-items:center;
+  border-radius:999px;
+  cursor:pointer;
+  color:var(--muted);
+  font-family:var(--mono);
+  font-size:.9rem;
+  line-height:1;
+  transition:background-color 200ms ease, color 200ms ease;
+}
+.mando.ancho{width:auto;padding:0 12px;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase}
+.mando:hover{background:rgba(20,18,15,.07);color:var(--ink)}
+.zoom-cifra{
+  min-width:52px;text-align:center;
+  font-family:var(--mono);font-size:.64rem;color:var(--muted);
+  font-variant-numeric:tabular-nums;
+}
+.exp .visor-pista{
+  position:absolute;
+  left:12px;bottom:12px;
+  z-index:3;
+  font-family:var(--mono);
+  font-size:.58rem;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+  color:#7d7464;
+  background:rgba(255,255,255,.8);
+  padding:6px 10px;
+  border-radius:999px;
+  pointer-events:none;
+}
+
+/* --- piezas de la lámina --- */
+.cartel .bloque{position:absolute;font-size:11px;line-height:1.62}
+.cartel .lineas-dato div{border-bottom:1px solid #141310;padding:1px 3px 2px;margin-bottom:5px;display:inline-block;min-width:230px}
+
+.pastilla{
+  position:absolute;
+  background:#141310;
+  color:#fff;
+  border-radius:999px;
+  padding:7px 14px;
+  font-size:9px;
+  line-height:1.45;
+  letter-spacing:.02em;
+  font-weight:400;
+}
+.pastilla.caja{border-radius:9px;padding:12px 15px}
+.pastilla.caja b{display:block;font-weight:700;margin-bottom:5px;font-size:8.5px;letter-spacing:.12em;text-transform:uppercase;color:#ffb84d}
+.pastilla.caja p{margin:0 0 7px;font-size:9px;line-height:1.5;color:#fff;font-family:var(--mono)}
+.pastilla.caja p:last-child{margin:0}
+.pastilla.disco{
+  border-radius:50%;
+  display:grid;place-items:center;
+  text-align:center;
+  padding:14px;
+}
+.pastilla.canto{
+  transform-origin:0 0;
+  transform:rotate(-90deg);
+  border-radius:14px;
+  padding:11px 15px;
+}
+.pastilla.punto{
+  border-radius:50%;
+  width:44px;height:44px;
+  display:grid;place-items:center;
+  padding:0;
+  font-size:8.5px;
+}
+
+.cartel .titulo-doc{
+  position:absolute;
+  font-size:11px;
+  line-height:1.6;
+}
+.cartel .canto-derecho{
+  position:absolute;
+  right:14px;top:120px;
+  transform-origin:100% 0;
+  transform:rotate(90deg) translateX(0);
+  font-size:7px;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+  color:#8d8677;
+  white-space:nowrap;
+}
+
+/* el cuerpo mecanografiado */
+.cuerpo{
+  position:absolute;
+  font-size:11.2px;
+  line-height:1.66;
+}
+.cuerpo h5{
+  font-family:var(--mono);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  margin:20px 0 8px;
+  padding-bottom:4px;
+  border-bottom:1px solid rgba(20,19,16,.35);
+}
+.cuerpo h5:first-child{margin-top:0}
+.cuerpo p{margin:0 0 9px;font-family:var(--mono);font-size:11.2px;line-height:1.66}
+.cuerpo ul{margin:0 0 12px;padding:0;list-style:none}
+.cuerpo li{position:relative;padding-left:16px;margin-bottom:8px;font-family:var(--mono);font-size:11.2px;line-height:1.62}
+.cuerpo li::before{content:"—";position:absolute;left:0;top:0;opacity:.55}
+
+.cartel mark{
+  background:linear-gradient(101deg,
+      rgba(255,225,77,0) 0%, #ffe14d 3%, #ffe14d 97%, rgba(255,225,77,0) 100%);
+  color:inherit;padding:0 2px;
+  box-decoration-break:clone;-webkit-box-decoration-break:clone;
+}
+.cartel mark.dos{
+  background:linear-gradient(99deg,
+      rgba(255,171,74,0) 0%, #ffab4a 3%, #ffab4a 97%, rgba(255,171,74,0) 100%);
+}
+
+/* los hilos y las puntas de flecha */
+.hilos{position:absolute;inset:0;pointer-events:none}
+
+/* firmas de la lámina */
+.cartel .firma-hoja{position:absolute;font-size:11px}
+.cartel .firma-hoja hr{border:0;border-top:1.5px solid #141310;margin:0 0 8px;width:218px}
+.cartel .firma-hoja b{font-weight:700;display:block;font-size:12px;letter-spacing:.01em}
+.cartel .firma-hoja span{display:block;color:#6b6252;font-size:9px;letter-spacing:.13em;text-transform:uppercase;margin-top:4px}
+.cartel .rotulo-firmas{
+  position:absolute;
+  font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  padding-bottom:5px;border-bottom:1px solid rgba(20,19,16,.35);
+}
+
+@media (max-width:640px){
+  .visor{height:min(66svh, 560px)}
+  .mandos{right:8px;top:8px;padding:3px}
+  .mando{width:28px;height:28px}
+  .mando.ancho{padding:0 9px;font-size:.55rem}
+  .visor-pista{display:none}
+}
+
+
+/* ============ síntesis diagnóstica ============
+   Dos maneras de leer lo mismo. En manuscrito, el texto no está: se
+   escribe frase a frase mientras se baja, y una mano lo va siguiendo por
+   el margen. En documento, el mismo texto quieto y corrido, para leerlo
+   de verdad o para imprimirlo. El título cae desde arriba, letra a letra. */
+.sin{--mano:#141310;--mono:"Courier Prime","Courier New",ui-monospace,monospace}
+
+/* --- el frontis negro y las letras que caen --- */
+.frontis{
+  position:relative;
+  background:#0e0d0b;
+  color:#fff;
+  padding:clamp(38px,7vh,76px) clamp(22px,4vw,52px) clamp(34px,6vh,64px);
+  overflow:hidden;
+}
+.frontis .rot{
+  margin:0 0 clamp(20px,3.4vh,34px);
+  font-size:.64rem;
+  letter-spacing:.28em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.5);
+}
+.caida{
+  margin:0;
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;
+  font-size:clamp(2.2rem,9.4vw,6.6rem);
+  line-height:.92;
+  letter-spacing:-.035em;
+  text-transform:uppercase;
+}
+.caida .pal{display:inline-block;white-space:nowrap}
+.caida .let{
+  display:inline-block;
+  transform:translateY(-118%) rotate(-7deg);
+  opacity:0;
+}
+.sala.abierta .caida .let{
+  animation:cae 780ms cubic-bezier(0.22,1.2,0.36,1) forwards;
+  animation-delay:var(--d,0ms);
+}
+@keyframes cae{
+  0%  {transform:translateY(-118%) rotate(-7deg);opacity:0}
+  55% {opacity:1}
+  78% {transform:translateY(6%) rotate(1.5deg)}
+  100%{transform:none;opacity:1}
+}
+@media (prefers-reduced-motion: reduce){
+  .caida .let{transform:none;opacity:1}
+  .sala.abierta .caida .let{animation:none}
+}
+.frontis .bajada{
+  margin:clamp(24px,4vh,40px) 0 0;
+  max-width:46ch;
+  font-size:clamp(.92rem,1.4vw,1.05rem);
+  line-height:1.6;
+  color:rgba(255,255,255,.72);
+}
+.frontis .sello-borrador{
+  position:absolute;
+  right:clamp(18px,3vw,40px);
+  bottom:clamp(16px,2.6vh,28px);
+  font-family:"Caveat",cursive;
+  font-size:clamp(1rem,2vw,1.5rem);
+  color:rgba(255,255,255,.55);
+  transform:rotate(-6deg);
+}
+
+/* --- índice --- */
+.indice-sin{
+  margin:clamp(30px,5vh,54px) 0 0;
+  padding:0;
+  list-style:none;
+  border-top:1px solid rgba(20,18,15,.16);
+}
+.indice-sin li{border-bottom:1px solid rgba(20,18,15,.12)}
+.indice-sin button{
+  display:flex;
+  align-items:baseline;
+  gap:clamp(14px,2.4vw,30px);
+  width:100%;
+  border:0;
+  background:none;
+  padding:clamp(13px,1.9vh,19px) 4px;
+  text-align:left;
+  cursor:pointer;
+  font-family:"Work Sans",sans-serif;
+  color:var(--muted);
+  transition:color 220ms ease, background-color 220ms ease, padding-left 300ms var(--ease-out);
+}
+.indice-sin button:hover{color:var(--ink);background:rgba(20,18,15,.03);padding-left:12px}
+.indice-sin .n{
+  font-family:"Caveat",cursive;
+  font-size:1.28rem;
+  line-height:1;
+  color:var(--ink);
+  min-width:2ch;
+}
+.indice-sin .t{
+  font-family:"Young Serif",Georgia,serif;
+  font-size:clamp(1rem,1.9vw,1.32rem);
+  line-height:1.16;
+  color:var(--ink);
+  letter-spacing:-.012em;
+  flex:1;
+}
+.indice-sin .p{font-size:.66rem;letter-spacing:.16em;text-transform:uppercase}
+
+/* --- el cuerpo del informe --- */
+.informe{position:relative;margin-top:clamp(40px,6vh,74px)}
+.aptdo{margin-top:clamp(46px,7vh,86px);scroll-margin-top:90px}
+.aptdo:first-child{margin-top:0}
+.aptdo > h3{
+  font-family:"Young Serif",Georgia,serif;
+  font-weight:400;
+  font-size:clamp(1.3rem,2.7vw,1.95rem);
+  line-height:1.12;
+  letter-spacing:-.016em;
+  margin:0 0 6px;
+  max-width:22ch;
+}
+.aptdo .num{
+  display:block;
+  font-family:"Caveat",cursive;
+  font-size:1.5rem;
+  line-height:1;
+  color:var(--muted);
+  margin-bottom:10px;
+}
+.aptdo .nota-esq{
+  margin:0 0 clamp(20px,3vh,30px);
+  padding-bottom:14px;
+  border-bottom:1px solid rgba(20,18,15,.14);
+  font-size:.72rem;
+  letter-spacing:.02em;
+  color:var(--muted);
+  font-style:italic;
+  max-width:62ch;
+}
+.aptdo p{
+  max-width:66ch;
+  font-size:clamp(.95rem,1.15vw,1.03rem);
+  line-height:1.72;
+  margin:0 0 1.1em;
+  color:#26251f;
+}
+
+/* la frase que todavía no se escribe */
+.sin .frase{transition:opacity 420ms ease}
+.modo-manuscrito .frase{opacity:0}
+.modo-manuscrito .frase .w{
+  display:inline-block;
+  opacity:0;
+  transform:translateY(5px);
+  filter:blur(2px);
+}
+.modo-manuscrito .frase.escrita{opacity:1}
+.modo-manuscrito .frase.escrita .w{
+  animation:tinta 300ms ease forwards;
+  animation-delay:var(--wd,0ms);
+}
+@keyframes tinta{to{opacity:1;transform:none;filter:blur(0)}}
+.modo-documento .frase,
+.modo-documento .frase .w{opacity:1;transform:none;filter:none;animation:none}
+
+/* la mano que va escribiendo, en el margen */
+.mano{
+  position:absolute;
+  left:100%;
+  margin-left:clamp(6px,1.4vw,26px);
+  top:0;
+  width:clamp(64px,7vw,104px);
+  opacity:0;
+  pointer-events:none;
+  transition:top 520ms var(--ease-drawer), opacity 420ms ease;
+  color:var(--mano);
+}
+.modo-manuscrito .mano.viva{opacity:.9}
+.mano.escribiendo{animation:pulso 620ms ease-in-out infinite}
+@keyframes pulso{
+  0%,100%{transform:translate(0,0) rotate(0deg)}
+  50%    {transform:translate(-2px,1px) rotate(-1.4deg)}
+}
+.modo-documento .mano{display:none}
+@media (max-width:1180px){.mano{display:none}}
+
+/* el conmutador de modo hereda el del expediente */
+.sin .versiones{margin-top:clamp(26px,4vh,40px)}
+
+.sin .pie-obra{
+  margin-top:clamp(46px,7vh,84px);
+  padding-top:18px;
+  border-top:1px solid rgba(20,18,15,.16);
+  font-size:.72rem;
+  line-height:1.6;
+  color:var(--muted);
+  font-style:italic;
+  max-width:70ch;
+}
+
+/* modo documento: el informe se pone serio y angosto */
+.modo-documento .informe{max-width:74ch;margin-left:auto;margin-right:auto}
+.modo-documento .aptdo{margin-top:clamp(38px,5.4vh,62px)}
+.modo-documento .aptdo > h3{font-size:clamp(1.15rem,2.1vw,1.5rem)}
+
+</style>
+</head>
+<body>
+
+<main class="hero" id="hero">
+  <div class="escena3d">
+    <div class="wheel-wrap" aria-hidden="true">
+      <div class="wheel" id="wheel"></div>
+    </div>
+  </div>
+
+  <div class="veil"></div>
+
+  <div class="content" id="contenido">
+    <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+    <h1>Portafolio Taller de<em>Intervención</em></h1>
+    <p class="firma"><b>Tomás Andreu</b> <span>Estudiante de Trabajo Social</span></p>
+    <p class="lede">El registro del trabajo hecho en terreno durante el taller y de las decisiones que fueron dando forma a la intervención.</p>
+    <a class="cta" href="#">
+      Explorar el portafolio
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg>
+    </a>
+  </div>
+
+  <p class="senal" id="senal">Desliza para entrar<i></i></p>
+  <button class="flecha izq" id="flechaIzq" type="button" aria-label="Sección anterior" hidden>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+  </button>
+  <button class="flecha der" id="flechaDer" type="button" aria-label="Sección siguiente" hidden>
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+  </button>
+  <div class="controles" id="controles">
+    <p class="indice" id="indice"><span class="actual" id="indiceActual">01</span><span class="total" id="indiceTotal">/ 08</span></p>
+    <ul class="puntos" id="puntos"></ul>
+    <p class="pista" id="pista">Haz clic en una sección</p>
+  </div>
+</main>
+
+<div class="scroll-space"></div>
+
+<section class="libreta" id="libreta" hidden aria-hidden="true" aria-label="Bitácora" tabindex="-1">
+  <button class="volver" id="volverLibreta" type="button">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+    Volver a las secciones
+  </button>
+
+  <header class="libreta-cab">
+    <h2 id="libretaTitulo">Bitácora</h2>
+    <p class="folios" id="libretaPie"><span id="momentoRot"></span><span id="cuentaHojas"><b id="hojaActual">01</b> de <span id="hojaTotal">12</span> hojas</span></p>
+  </header>
+
+  <!-- La repisa: un cuaderno por momento de la práctica. El que ya ocurrió
+       se abre; los que no, se ven cerrados y con candado. -->
+  <div class="estante" id="estante">
+    <ul class="momentos" id="momentos"></ul>
+  </div>
+
+  <div class="escena-libro" id="escenaLibro">
+    <div class="vuelo" id="vuelo"><div class="libro" id="libro">
+      <div class="hojas" id="hojas"></div>
+    </div></div>
+    <div class="sombra"></div>
+    <button class="zona izq" id="zonaIzq" type="button" aria-label="Hoja anterior"></button>
+    <button class="zona der" id="zonaDer" type="button" aria-label="Hoja siguiente"></button>
+  </div>
+
+  <p class="pista-libro">Haz clic en la página o usa las flechas · <button class="leer" id="leer" type="button">Leer el pliego</button></p>
+
+  <!-- Modo lectura: la libreta es el objeto, pero el texto hay que poder
+       leerlo. Acá se muestran las dos páginas del pliego a tamaño de
+       lectura, sin perspectiva ni papel: sólo lo que dice. -->
+  <div class="lectura" id="lectura" hidden aria-hidden="true">
+    <button class="cerrar-lectura" id="cerrarLectura" type="button" aria-label="Volver a la libreta">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+    </button>
+    <div class="lectura-pliego" id="lecturaPliego"></div>
+    <p class="lectura-pie"><button id="lecturaAtras" type="button">Anterior</button><span id="lecturaFolio"></span><button id="lecturaAdelante" type="button">Siguiente</button></p>
+  </div>
+</section>
+
+
+<!-- ==================================================================
+     Sala 01 · Antecedentes y presentación de la organización
+     Tres apartados: quién es la Fundación, cómo se organiza y en qué
+     trabaja. Los datos duros vienen del Reporte anual 2025 de Junto al
+     Barrio; el organigrama, del organigrama institucional; el recorrido
+     propio, de la bitácora de práctica.
+=================================================================== -->
+<section class="sala" id="antecedentes" hidden aria-hidden="true" aria-label="Antecedentes y presentación de la organización" tabindex="-1">
+  <button class="volver" id="volverSala" type="button">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+    Volver a las secciones
+  </button>
+
+  <div class="sala-marco">
+    <header class="sala-cab">
+      <div class="membrete">
+        <img src="img/logo-jab.png" alt="Fundación Junto al Barrio" width="160" height="140">
+        <p class="rotulo">Fundación Junto al Barrio</p>
+      </div>
+      <h2>Antecedentes y presentación <em>de la organización</em></h2>
+      <hr class="filete">
+    </header>
+
+    <!-- El menú son tres láminas en abanico: las mismas caras del prisma,
+         ahora quietas y de frente. La del medio manda; las de los lados se
+         alejan girando sobre su eje. -->
+    <div class="abanico" id="abanico" role="tablist" aria-label="Apartados">
+      <button class="lamina" type="button" role="tab" id="tab-org" aria-controls="ap-org" aria-selected="true">
+        <img src="img/capacitacion-01.jpg" alt="" loading="lazy" decoding="async">
+        <span class="rotulo"><span class="num">01</span><span class="tit">Caracterización del centro de práctica</span></span>
+      </button>
+      <button class="lamina" type="button" role="tab" id="tab-est" aria-controls="ap-est" aria-selected="false">
+        <img src="img/graneros-08.jpg" alt="" loading="lazy" decoding="async">
+        <span class="rotulo"><span class="num">02</span><span class="tit">Estructura organizacional</span></span>
+      </button>
+      <button class="lamina" type="button" role="tab" id="tab-pro" aria-controls="ap-pro" aria-selected="false">
+        <img src="img/graneros-10.jpg" alt="" loading="lazy" decoding="async">
+        <span class="rotulo"><span class="num">03</span><span class="tit">Áreas y proyectos</span></span>
+      </button>
+    </div>
+
+    <!-- al dejar atrás el abanico, el menú se reduce a una barra -->
+    <nav class="barra-min" id="barraMin" aria-hidden="true">
+      <button class="pestana" type="button" data-ir="0"><b>01</b> Caracterización</button>
+      <button class="pestana" type="button" data-ir="1"><b>02</b> Estructura</button>
+      <button class="pestana" type="button" data-ir="2"><b>03</b> Áreas y proyectos</button>
+    </nav>
+
+    <!-- ---------- 01 · la organización ---------- -->
+    <div class="apartado" id="ap-org" role="tabpanel" aria-labelledby="tab-org" tabindex="0">
+
+      <p class="lede" style="--d:0ms">Fundación Junto al Barrio es una organización chilena sin fines de lucro creada en 2010, orientada a fortalecer el protagonismo de las comunidades en el desarrollo de sus propios barrios.</p>
+
+      <p style="--d:60ms;max-width:66ch">Su trabajo busca contribuir a la construcción de ciudades más inclusivas mediante el fortalecimiento de la organización vecinal, la participación ciudadana y la colaboración entre actores públicos, privados y comunitarios, impulsando proyectos sociales y urbanos que mejoren de manera sostenible la calidad de vida en barrios vulnerables. Hoy se define como una fundación especialista en trabajo territorial, capaz de articular comunidades, empresas y Estado en torno a desafíos complejos.</p>
+
+      <p class="antetitulo" style="--d:110ms"><i>Ficha</i> institucional</p>
+      <dl class="ficha" style="--d:140ms">
+        <div><dt>Naturaleza jurídica</dt><dd>Fundación sin fines de lucro</dd></div>
+        <div><dt>Año de creación</dt><dd>2010 · más de quince años de trabajo territorial</dd></div>
+        <div><dt>Sede institucional</dt><dd>Casona en Providencia, Región Metropolitana</dd></div>
+        <div><dt>Cobertura</dt><dd>Proyectos en Antofagasta, Atacama, Coquimbo, Valparaíso, O’Higgins y Metropolitana</dd></div>
+        <div><dt>Gobierno</dt><dd>Directorio ad honorem de siete miembros, renovado cada cinco años</dd></div>
+        <div><dt>Financiamiento</dt><dd>Mixto: ley de donaciones sociales, ley 21.440, prestación de servicios y fondos públicos</dd></div>
+      </dl>
+
+      <p class="antetitulo" style="--d:180ms"><i>Propósito</i> declarado</p>
+      <div class="proposito" style="--d:210ms">
+        <p>«Promovemos el barrio y el protagonismo de sus vecinos en el desarrollo de ciudades más inclusivas, potenciando la organización vecinal, motivando la participación ciudadana y desarrollando procesos de colaboración público-privada en la materialización de proyectos sociales y urbanos que mejoren sosteniblemente la calidad de los barrios vulnerables del país».</p>
+        <p class="fuente">Fundación Junto al Barrio, 2025, p. 7</p>
+      </div>
+
+      <p class="antetitulo" style="--d:250ms">Modelo <i>Desde el Barrio</i></p>
+      <p style="--d:270ms;max-width:66ch">El sello metodológico de la fundación. Parte de una convicción: <em>rediseñar la ciudad desde las personas, en lugar de diseñarla para ellas</em>. El barrio es entendido como el lugar donde comienza la relación con la ciudad y donde se experimentan con más claridad sus desigualdades y oportunidades. El modelo reconoce los activos comunitarios como recursos insustituibles para políticas públicas sostenibles y sitúa a la empresa como promotora del desarrollo local, trabajando siempre con los tres actores del territorio: comunidad, autoridad local y empresa (Fundación Junto al Barrio, 2025, p. 8).</p>
+
+      <p class="antetitulo" style="--d:300ms">Tres <i>líneas de trabajo</i></p>
+      <ul class="lineas" style="--d:330ms">
+        <li>
+          <b>01</b>
+          <h4>Formación de líderes territoriales</h4>
+          <p>Escuelas, talleres y programas que fortalecen las capacidades de dirigentes y organizaciones sociales. Desde 2024 cuenta con OTEC propia certificada por SENCE.</p>
+        </li>
+        <li>
+          <b>02</b>
+          <h4>Espacios públicos e infraestructura comunitaria</h4>
+          <p>Arquitectura participativa para plazas, sedes y equipamiento, con planes de mantención que sostienen la apropiación del proyecto en el tiempo.</p>
+        </li>
+        <li>
+          <b>03</b>
+          <h4>Territorios compartidos</h4>
+          <p>Programas de vinculación de largo plazo entre empresas y comunidades vecinas, orientados a construir confianza y proyectos conjuntos.</p>
+        </li>
+      </ul>
+
+      <p class="antetitulo" style="--d:370ms">El año <i>2025</i> en cifras <span class="cita">(Fundación Junto al Barrio, 2025, p. 11)</span></p>
+      <ul class="cifras" style="--d:400ms">
+        <li><strong>4.873</strong><span>m² de obras construidas</span></li>
+        <li><strong>544</strong><span>ciudadanos formados</span></li>
+        <li><strong>57.837</strong><span>personas de comunidad impactada</span></li>
+        <li><strong>254</strong><span>organizaciones sociales vinculadas</span></li>
+      </ul>
+
+      <p class="antetitulo" style="--d:440ms"><i>Gobierno</i> corporativo</p>
+      <p style="--d:460ms;max-width:66ch">Un directorio ad honorem de siete miembros vela por el cumplimiento de los estatutos y del propósito de la fundación. Lo integran profesionales de la arquitectura, las ciencias sociales, el mundo empresarial y el liderazgo vecinal (Fundación Junto al Barrio, 2025, p. 9).</p>
+      <ul class="directorio" style="--d:490ms">
+        <li><b>Nicolás Cruz</b><span>Arquitecto. Fundador de Junto al Barrio y basepública.</span></li>
+        <li><b>Cecilia Puga</b><span>Arquitecta. Directora del Museo Chileno de Arte Precolombino.</span></li>
+        <li><b>Pablo Allard</b><span>Arquitecto. Decano de la Facultad de Arquitectura y Arte, Universidad del Desarrollo.</span></li>
+        <li><b>Gayle Mac-Lean</b><span>Abogada. Directora del Área de Prevención e Innovación de Fundación Paz Ciudadana.</span></li>
+        <li><b>Nicolás Morales</b><span>Ingeniero civil industrial. Socio fundador y gerente general de Pegas con Sentido y B GIFT.</span></li>
+        <li><b>Sergio Cardone</b><span>Empresario. Presidente de Mallplaza, fundador y director de 3xi.</span></li>
+        <li><b>Lucio Díaz</b><span>Dirigente social de la población Los Nogales, Estación Central.</span></li>
+      </ul>
+
+      <p class="antetitulo" style="--d:530ms">Dónde <i>está</i></p>
+      <div class="mapa" style="--d:560ms">
+        <div class="mapa-marco">
+          <iframe title="Ubicación de Fundación Junto al Barrio en Av. Providencia 223" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Junto%20al%20Barrio%2C%20Av.%20Providencia%20223%2C%20Providencia%2C%20Regi%C3%B3n%20Metropolitana&amp;z=17&amp;output=embed"></iframe>
+        </div>
+        <dl class="mapa-datos">
+          <div><dt>Dirección</dt><dd>Av. Providencia 223, Providencia<br>Región Metropolitana, Santiago</dd></div>
+          <div><dt>Sitio institucional</dt><dd><a href="https://juntoalbarrio.cl" target="_blank" rel="noopener">juntoalbarrio.cl</a></dd></div>
+          <div><dt>Cómo llegar</dt><dd><a href="https://www.google.com/maps/place/Junto+al+Barrio/@-33.4361732,-70.6308337,266m" target="_blank" rel="noopener">Abrir en Google Maps</a></dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <!-- ---------- 02 · cómo se organiza ---------- -->
+    <div class="apartado" id="ap-est" role="tabpanel" aria-labelledby="tab-est" tabindex="0" hidden>
+
+      <p class="lede" style="--d:0ms">Una estructura corta, de cinco niveles, donde cada rama de proyectos baja hasta la gestión comunitaria: el punto donde la fundación toca el territorio.</p>
+
+      <p style="--d:60ms;max-width:66ch">Sobre la dirección ejecutiva opera el directorio ad honorem. Bajo ella, una gerencia general acompañada de subgerencia de impacto y administración. De ahí se abren las jefaturas de proyecto, cada una con sus coordinaciones y sus gestoras y gestores comunitarios, más una rama propia de comunicaciones.</p>
+
+      <div class="orga" id="orga" style="--d:150ms">
+        <div class="orga-nivel">
+          <div class="nodo cupula via"><span class="nombre">Nicolás Cruz</span><span class="cargo">Fundador y director · Presidente ejecutivo</span></div>
+        </div>
+
+        <div class="orga-nivel">
+          <div class="nodo via"><span class="nombre">Pamela Leonard</span><span class="cargo">Gerenta general</span></div>
+          <div class="nodo"><span class="nombre">Verónica Robles</span><span class="cargo">Subgerenta e impacto</span></div>
+          <div class="nodo"><span class="nombre">María José Maturana</span><span class="cargo">Administradora</span></div>
+        </div>
+
+        <div class="orga-bus" aria-hidden="true"></div>
+
+        <div class="ramas">
+          <div class="rama">
+            <div class="nodo"><span class="nombre">Antonia Muñoz</span><span class="cargo">Jefa de proyectos</span></div>
+            <div class="nodo"><span class="nombre">Juanita Villanueva</span><span class="cargo">Coordinadora de proyecto</span></div>
+            <div class="gestores">
+              <div class="nodo"><span class="nombre">Karen Bascour</span><span class="cargo">Gestión comunitaria</span></div>
+              <div class="nodo"><span class="nombre">Marco Cumián</span><span class="cargo">Gestión comunitaria</span></div>
+              <div class="nodo"><span class="nombre">Daniela Pérez</span><span class="cargo">Gestión comunitaria</span></div>
+            </div>
+          </div>
+
+          <div class="rama">
+            <div class="nodo"><span class="nombre">Alexandra Nicolaides</span><span class="cargo">Jefa de proyectos · Arquitectura</span></div>
+            <div class="nodo"><span class="nombre">Catalina Briones</span><span class="cargo">Gestora comunitaria</span></div>
+            <div class="gestores">
+              <div class="nodo"><span class="nombre">Juan Pablo Cuevas</span><span class="cargo">Coordinador de proyecto</span></div>
+              <div class="nodo"><span class="nombre">Darling Gutiérrez</span><span class="cargo">Gestión comunitaria</span></div>
+            </div>
+          </div>
+
+          <div class="rama">
+            <div class="nodo via"><span class="nombre">Natalia Brauchy</span><span class="cargo">Coordinadora técnica del proyecto</span></div>
+            <div class="nodo via"><span class="nombre">Martín Santander</span><span class="cargo">Coordinador de proyecto · Supervisor institucional</span></div>
+            <div class="gestores">
+              <div class="nodo via"><span class="nombre">Romina Castro</span><span class="cargo">Gestión comunitaria</span></div>
+              <div class="nodo via yo"><span class="nombre">Tomás Andreu</span><span class="cargo">Estudiante en práctica · Trabajo Social UC</span></div>
+            </div>
+          </div>
+
+          <div class="rama">
+            <div class="nodo"><span class="nombre">David Soto</span><span class="cargo">Jefe de proyectos</span></div>
+            <div class="nodo"><span class="nombre">Esteban</span><span class="cargo">Coordinador de proyecto</span></div>
+            <div class="gestores"></div>
+          </div>
+
+          <div class="rama">
+            <div class="nodo hueco" aria-hidden="true"><span class="cargo">Comunicaciones</span></div>
+            <div class="nodo"><span class="nombre">María José Pinto</span><span class="cargo">Coordinadora de comunicaciones</span></div>
+            <div class="gestores">
+              <div class="nodo"><span class="nombre">Macarena Mariqueo</span><span class="cargo">Gestión comunitaria</span></div>
+              <div class="nodo"><span class="nombre">Benjamín Ríos</span><span class="cargo">Encargado de prensa</span></div>
+              <div class="nodo"><span class="nombre">Cristian Paz</span><span class="cargo">Gestión comunitaria</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- 03 · áreas y proyectos ---------- -->
+    <div class="apartado" id="ap-pro" role="tabpanel" aria-labelledby="tab-pro" tabindex="0" hidden>
+
+      <p class="lede" style="--d:0ms">La fundación ordena su ejecución en tres capítulos: espacio público e infraestructura comunitaria, vinculación territorial y proyectos de innovación.</p>
+
+      <p style="--d:60ms;max-width:66ch">Cada eje responde a una estrategia distinta de entrada al territorio —arquitectura, trabajo comunitario, innovación social— y todos comparten el mismo procedimiento: procesos participativos y alianzas de largo aliento con el mundo público, privado y social. El detalle que sigue corresponde al ciclo 2025 (Fundación Junto al Barrio, 2025) y marca los dos proyectos donde se sitúa mi práctica.</p>
+
+      <section class="area" style="--d:110ms">
+        <div class="area-cab">
+          <div>
+            <p class="num">Área 01</p>
+            <h3>Espacio público e infraestructura comunitaria</h3>
+          </div>
+          <p>Arquitectura para construir espacios públicos e infraestructura comunitaria en los barrios de mayor vulnerabilidad, con metodologías participativas que rescatan la identidad local, materiales adaptados al clima y planes de mantención que sostienen la apropiación en el tiempo.</p>
+        </div>
+        <ul class="proyectos">
+          <li class="proyecto">
+            <p class="aliado">Alianza Savory</p>
+            <h4>Plaza Mirador Punta del Trueno</h4>
+            <p class="donde">El Quisco, región de Valparaíso · Plan Balnearios</p>
+            <p class="dato"><b>2.500 m²</b> intervenidos · 1.551 beneficiarios</p>
+          </li>
+          <li class="proyecto">
+            <p class="aliado">SERVIU Metropolitano · Sodimac</p>
+            <h4>Plaza Roberto Parra</h4>
+            <p class="donde">Puente Alto, región Metropolitana · DS27</p>
+            <p class="dato"><b>250 m²</b> de obra · 1.890 beneficiarios</p>
+          </li>
+          <li class="proyecto">
+            <p class="aliado">Alianza SC Johnson</p>
+            <h4>Reforestación Plaza Nuestro Futuro</h4>
+            <p class="donde">La Pintana, región Metropolitana</p>
+            <p class="dato"><b>470 m²</b> intervenidos · 3.329 beneficiarios</p>
+          </li>
+          <li class="proyecto">
+            <p class="aliado">Fondo de Reconstrucción · Ministerio de Hacienda</p>
+            <h4>Plaza Alejandro Flores, Manuel Bustos</h4>
+            <p class="donde">Viña del Mar, región de Valparaíso</p>
+            <p class="dato"><b>950 m²</b> intervenidos · 3.795 beneficiarios</p>
+          </li>
+          <li class="proyecto">
+            <p class="aliado">Fondo de Reconstrucción · Ministerio de Hacienda</p>
+            <h4>Plaza Adolfo Dumont Sepúlveda</h4>
+            <p class="donde">Villa Independencia, Viña del Mar</p>
+            <p class="dato"><b>420 m²</b> intervenidos · 4.492 beneficiarios</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="area" style="--d:160ms">
+        <div class="area-cab">
+          <div>
+            <p class="num">Área 02</p>
+            <h3>Vinculación territorial</h3>
+          </div>
+          <p>Programas de impacto que permiten a empresas e instituciones fortalecer su vínculo de largo plazo con las comunidades vecinas, abordando necesidades y oportunidades del territorio mediante alianzas y relaciones de confianza entre actores diversos.</p>
+        </div>
+        <ul class="proyectos">
+          <li class="proyecto mio">
+            <span class="marca">Aquí hago mi práctica</span>
+            <p class="aliado">Fundación El Sauce</p>
+            <h4>Fondo Local de Desarrollo · Espacios para la Niñez</h4>
+            <p class="donde">Lo Espejo, región Metropolitana · con la Oficina Local de la Niñez</p>
+            <p class="dato">Fondo y formación de dirigentes con enfoque de niñez. <b>Escuela de Líderes Comunitarios:</b> diseño del Módulo 2.</p>
+          </li>
+          <li class="proyecto mio">
+            <span class="marca">Participación como facilitador</span>
+            <p class="aliado">Alianza Nescafé</p>
+            <h4>Graneros Crea</h4>
+            <p class="donde">Graneros, región de O’Higgins</p>
+            <p class="dato"><b>33</b> organizaciones vinculadas · 4.289 personas</p>
+          </li>
+          <li class="proyecto">
+            <p class="aliado">Minera Los Pelambres</p>
+            <h4>En Acción</h4>
+            <p class="donde">Los Vilos, región de Coquimbo</p>
+            <p class="dato"><b>32</b> organizaciones vinculadas · 2.416 personas</p>
+          </li>
+          <li class="proyecto">
+            <p class="aliado">Minera Los Pelambres</p>
+            <h4>Choapa</h4>
+            <p class="donde">Illapel, región de Coquimbo</p>
+            <p class="dato"><b>3</b> organizaciones vinculadas · 80 personas</p>
+          </li>
+          <li class="proyecto">
+            <p class="aliado">Alianza Colbún S.A.</p>
+            <h4>Juntos impulsemos nuestro desarrollo</h4>
+            <p class="donde">Taltal, Paposo y Cifuncho, región de Antofagasta</p>
+            <p class="dato"><b>72</b> organizaciones vinculadas · 4.912 personas</p>
+          </li>
+          <li class="proyecto">
+            <p class="aliado">Alianza Mallplaza</p>
+            <h4>Aceleradora de Proyectos Sociales</h4>
+            <p class="donde">Gran Santiago, región Metropolitana</p>
+            <p class="dato"><b>10</b> organizaciones vinculadas · 7.895 personas</p>
+          </li>
+          <li class="proyecto">
+            <p class="aliado">Alianza Imperial</p>
+            <h4>Escuelas Deportivas</h4>
+            <p class="donde">Regiones de Valparaíso y Metropolitana</p>
+            <p class="dato"><b>10</b> organizaciones vinculadas · 182 personas</p>
+          </li>
+          <li class="proyecto">
+            <p class="aliado">Imperial · Saint-Gobain</p>
+            <h4>Campeonato Interbarrial</h4>
+            <p class="donde">Gran Santiago, región Metropolitana</p>
+            <p class="dato"><b>10</b> organizaciones vinculadas · 182 personas</p>
+          </li>
+          <li class="proyecto">
+            <p class="aliado">Conexión Kimal · Lo Aguirre</p>
+            <h4>Líderes en Acción</h4>
+            <p class="donde">Atacama, Antofagasta, Coquimbo, Valparaíso y Metropolitana</p>
+            <p class="dato"><b>24</b> organizaciones vinculadas · 885 personas</p>
+          </li>
+          <li class="proyecto">
+            <p class="aliado">Alianza Anglo American</p>
+            <h4>Réquiem por la Esperanza</h4>
+            <p class="donde">El Soldado, Nogales, región de Valparaíso</p>
+            <p class="dato"><b>4</b> organizaciones vinculadas · 250 personas</p>
+          </li>
+        </ul>
+      </section>
+
+      <section class="area" style="--d:210ms">
+        <div class="area-cab">
+          <div>
+            <p class="num">Área 03</p>
+            <h3>Proyectos de innovación</h3>
+          </div>
+          <p>Iniciativas frente a problemáticas nacionales —empleo, seguridad— que reconocen a la comunidad no como beneficiaria pasiva sino como actor clave de la solución y como base para proyectos sostenibles en el tiempo.</p>
+        </div>
+        <ul class="proyectos">
+          <li class="proyecto">
+            <p class="aliado">OTIC SOFOFA · SENCE</p>
+            <h4>Comunidades para el Empleo</h4>
+            <p class="donde">Maipú, Recoleta, Renca, Buin, San Joaquín, Graneros y Valparaíso</p>
+            <p class="dato"><b>144</b> personas beneficiarias</p>
+          </li>
+          <li class="proyecto">
+            <p class="aliado">Subsecretaría de Prevención del Delito · BID · Fundación Paternitas</p>
+            <h4>Programa Previene Violencia</h4>
+            <p class="donde">Santiago, Estación Central y Puente Alto · barrios Matta Sur y Los Nogales</p>
+            <p class="dato"><b>21.733</b> personas beneficiarias</p>
+          </li>
+        </ul>
+      </section>
+
+      <p class="antetitulo" style="--d:250ms"><i>Referencias</i></p>
+      <ul class="referencias" style="--d:270ms">
+        <li>Fundación Junto al Barrio. (s. f.). <em>Inicio</em>. Recuperado el 7 de septiembre de 2026, de <a href="https://juntoalbarrio.cl" target="_blank" rel="noopener">https://juntoalbarrio.cl</a></li>
+        <li>Fundación Junto al Barrio. (2025). <em>Reporte anual Junto al Barrio 2025</em>.</li>
+      </ul>
+      <p class="pie-nota" style="--d:290ms;margin-top:clamp(24px,3.4vh,36px)">El Fondo Local de Desarrollo · Espacios para la Niñez corresponde al ciclo en curso y proviene del registro de la práctica, no del reporte anual.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ==================================================================
+     Sala 02 · Acuerdo de trabajo
+     Dos versiones del mismo documento: el archivo oficial, enlazado y
+     visible tal cual, y el expediente —el mismo contenido pasado por la
+     máquina de escribir, con lo que se subraya, lo que se tapa y lo que
+     se anota al margen.
+=================================================================== -->
+<section class="sala exp" id="acuerdo" hidden aria-hidden="true" aria-label="Acuerdo de trabajo" tabindex="-1">
+  <button class="volver" id="volverAcuerdo" type="button">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+    Volver a las secciones
+  </button>
+
+  <div class="sala-marco">
+    <header class="sala-cab">
+      <p class="rotulo">Documento oficial · Escuela de Trabajo Social UC</p>
+      <h2>Acuerdo <em>de trabajo</em></h2>
+      <hr class="filete">
+    </header>
+
+    <div class="exp-tapa">
+      <div class="sello">Copia de trabajo<span>uso académico</span></div>
+      <p class="clas"><span>Expediente</span><span>Taller de Intervención</span><span>Agosto — Diciembre</span></p>
+      <h3>Acuerdo de trabajo</h3>
+      <p class="sub">Firmado por estudiante, supervisor institucional y docente a cargo. Fija la jornada, el régimen de supervisión, las tareas asignadas y las actividades de intervención comprometidas para el semestre.</p>
+    </div>
+
+    <div class="versiones" role="tablist" aria-label="Versiones del documento">
+      <button class="version" type="button" role="tab" id="ver-exp" aria-controls="vista-exp" aria-selected="true"><b>A</b> Ver con diseño</button>
+      <button class="version" type="button" role="tab" id="ver-doc" aria-controls="vista-doc" aria-selected="false"><b>B</b> Ver original</button>
+    </div>
+
+    <!-- ---------- A · el expediente ---------- -->
+    <div class="vista" id="vista-exp" role="tabpanel" aria-labelledby="ver-exp" tabindex="0">
+      <div class="visor" id="visor">
+        <div class="mandos">
+          <button class="mando" type="button" id="zMenos" aria-label="Alejar">−</button>
+          <span class="zoom-cifra" id="zCifra">100%</span>
+          <button class="mando" type="button" id="zMas" aria-label="Acercar">+</button>
+          <button class="mando ancho" type="button" id="zAjuste">Ajustar</button>
+          <button class="mando ancho" type="button" id="zPantalla">Pantalla</button>
+        </div>
+        <p class="visor-pista">Arrastra para recorrer · rueda o ⌘+rueda para acercar</p>
+
+        <div class="cartel" id="cartel">
+          <!-- hilos y puntas de flecha, en coordenadas de la lámina -->
+          <svg class="hilos" viewBox="0 0 900 2080" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+              <marker id="pta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <path d="M0 0 L10 5 L0 10 z" fill="#141310"/>
+              </marker>
+            </defs>
+            <g stroke="#141310" stroke-width="1" fill="none" marker-end="url(#pta)">
+              <path d="M146 66 L192 66"/>
+              <path d="M300 428 L300 484"/>
+              <path d="M696 686 L606 682"/>
+              <path d="M696 1312 L606 1308"/>
+              <path d="M450 1950 L450 1966"/>
+            </g>
+          </svg>
+
+          <!-- remitente -->
+          <div class="pastilla" style="left:52px;top:56px">Estudiante</div>
+          <div class="bloque lineas-dato" style="left:198px;top:52px">
+            <div><mark>Tomás Ignacio Andreu Ahumada</mark></div>
+            <div>21236093-7</div>
+            <div>tandreu@uc.cl</div>
+            <div>+56 9 9378 4821</div>
+          </div>
+
+          <!-- lugar y destinatario -->
+          <div class="bloque" style="left:198px;top:214px">
+            Santiago,<br>agosto — diciembre
+          </div>
+          <div class="bloque lineas-dato" style="left:540px;top:214px">
+            <div style="min-width:0;border:0;padding-left:0">A</div>
+            <div>Escuela de Trabajo Social</div>
+            <div>Pontificia Universidad Católica de Chile</div>
+            <div>Docente: Claudia Pinto Arriagada</div>
+          </div>
+
+          <!-- las cajas negras -->
+          <div class="pastilla caja" style="left:100px;top:312px;width:300px">
+            <b>Centro de práctica</b>
+            <p>Fundación Junto al Barrio (JAB)<br>Área de inserción: Inclusiva<br>Jornada: completa</p>
+            <p>Martes, jueves y viernes<br>9:00 — 18:00, presencial</p>
+            <p>Horario autónomo: viernes 15:00 — 18:00</p>
+          </div>
+          <div class="pastilla caja" style="left:416px;top:312px;width:274px">
+            <b>Equipo</b>
+            <p>Supervisor directo<br>Martín Santander · Jefe de Proyecto El Sauce<br>msantander@juntoalbarrio.cl · +56 9 5667 3719</p>
+            <p>Jefatura del supervisor<br>Natalia Brauchy · Coordinadora técnica<br>nbrauchy@juntoalbarrio.cl · +56 9 7865 7225</p>
+            <p>Contraparte ante la Escuela<br>Martín Santander</p>
+          </div>
+          <div class="pastilla disco" style="left:712px;top:318px;width:118px;height:118px">Supervisión<br>semanal<br>viernes<br>10:00 — 10:30</div>
+
+          <!-- la nota de canto, a la izquierda -->
+          <div class="pastilla canto" style="left:56px;top:1180px;width:520px">
+            La Fundación no cuenta con experiencia previa en trabajo con niñez: por eso el Manual y los insumos técnicos quedan como conocimiento instalado en la institución, más allá del Módulo 2.
+          </div>
+
+          <div class="canto-derecho">Acuerdo de trabajo · Taller de Intervención · Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</div>
+
+          <!-- el cuerpo -->
+          <div class="cuerpo" style="left:132px;top:492px;width:558px">
+            <h5>Reuniones permanentes</h5>
+            <ul>
+              <li>Reuniones de equipo territorial JAB del proyecto El Sauce.</li>
+              <li>Instancias de coordinación con organismos territoriales (OLN y organizaciones vecinales afines).</li>
+              <li>Sesiones de impartición de los módulos de la Escuela de Líderes Comunitarios (ELC).</li>
+            </ul>
+
+            <h5>Tareas institucionales asignadas · agosto a diciembre</h5>
+            <ul>
+              <li>Diseño e implementación del <mark>Manual de la Voz de la Niñez</mark> (material del Módulo 2 de la ELC), en dos partes: (1) consideraciones técnicas y protocolos básicos para el trabajo con niños, niñas y adolescentes, incluidos protocolos de protección; y (2) instructivo de metodologías participativas por rango etario, que las y los líderes comunitarios aplicarán directamente con niños, niñas y adolescentes de su territorio para recoger sus necesidades y su voz.</li>
+              <li>Diseño del <mark>Módulo 2 de la Escuela de Liderazgos Comunitarios</mark>, en el marco del Fondo Desarrollo Local «Espacios Públicos para la Niñez», dirigido a organizaciones comunitarias de las unidades vecinales priorizadas de la comuna de Lo Espejo.</li>
+              <li>Elaboración de material e insumos técnicos para la Fundación sobre metodologías de trabajo con niñez y enfoque de derechos, que queden a disposición de la institución.</li>
+              <li>Impartición del Módulo 2 de la ELC junto al equipo territorial en las <mark class="dos">6 unidades vecinales</mark> que participan en el Fondo.</li>
+              <li>Diseño y aplicación de un instrumento de diagnóstico y evaluación en las unidades vecinales seleccionadas según pertinencia, límites territoriales y plazos de trabajo.</li>
+            </ul>
+
+            <h5>Plazos</h5>
+            <ul>
+              <li>Revisión técnica y levantamiento de antecedentes: fines de agosto a comienzos de septiembre.</li>
+              <li>Diseño del Manual, del Módulo 2 y del instrumento de diagnóstico: hasta mediados de septiembre.</li>
+              <li>Implementación, aplicación y ajustes en las seis unidades vecinales: <mark class="dos">21 de septiembre al 30 de octubre</mark>.</li>
+              <li>Sistematización, evaluación y cierre de todos los productos finales: fines de octubre al <mark class="dos">14 de noviembre</mark>.</li>
+            </ul>
+
+            <h5>Actividades de intervención</h5>
+            <ul>
+              <li>Diseño de <mark>metodologías participativas diferenciadas por rango etario</mark> (dibujo, termómetro de emociones, mapeo participativo del barrio, entre otras), para que las y los líderes de la ELC las apliquen directamente con niños, niñas y adolescentes de su territorio, levantando sus necesidades y su voz como insumo del Manual y de las tipologías de proyecto del Fondo.</li>
+              <li>Acompañamiento y supervisión de la aplicación de las metodologías por parte de las y los líderes en el marco de la ELC, evaluando su implementación, pertinencia y resultados.</li>
+              <li>Elaboración de material e insumos técnicos sobre metodologías de trabajo con niñez y enfoque de derechos, incluida la coordinación con la OLN para la validación de contenidos sensibles.</li>
+              <li>Participación en reuniones de equipo territorial y en instancias de coordinación con organismos comunitarios (OLN y organizaciones vecinales), para asegurar la pertinencia y coherencia de las acciones con la realidad del territorio.</li>
+              <li>Diseño y aplicación de un instrumento de evaluación para medir el desempeño de las intervenciones y de las metodologías aplicadas.</li>
+            </ul>
+
+            <h5>Otros acuerdos</h5>
+            <ul>
+              <li>El horario autónomo se fija formalmente los viernes de 15:00 a 18:00. Ante imprevistos o inconvenientes justificados, el bloque podrá reprogramarse de común acuerdo dentro de la jornada semanal.</li>
+              <li>Si por motivos ajenos a la voluntad del estudiante no se pudiera cumplir la jornada acordada, se evaluará junto al supervisor directo y a la Subdirección la recuperación de esas horas mediante la participación en otras actividades de la Fundación, a definir según disponibilidad y necesidades del equipo.</li>
+            </ul>
+          </div>
+
+          <!-- notas al costado derecho -->
+          <div class="pastilla" style="left:700px;top:664px;width:152px">Producto principal del semestre.</div>
+          <div class="pastilla" style="left:700px;top:1282px;width:152px">Las metodologías las aplican las y los líderes con NNA de su territorio.</div>
+
+          <!-- firmas -->
+          <div class="rotulo-firmas" style="left:132px;top:1826px;width:698px">Firmas</div>
+          <div class="firma-hoja" style="left:132px;top:1886px">
+            <hr><b>Tomás Andreu Ahumada</b><span>Estudiante</span>
+          </div>
+          <div class="firma-hoja" style="left:372px;top:1886px">
+            <hr><b>Martín Santander Molina</b><span>Supervisor institucional</span>
+          </div>
+          <div class="firma-hoja" style="left:612px;top:1886px">
+            <hr><b>Claudia Pinto Arriagada</b><span>Docente a cargo</span>
+          </div>
+
+          <div class="pastilla punto" style="left:428px;top:1970px">Firmado.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ---------- B · el documento original ---------- -->
+    <div class="vista" id="vista-doc" role="tabpanel" aria-labelledby="ver-doc" tabindex="0" hidden>
+      <div class="docu">
+        <div class="docu-marco">
+          <iframe title="Acuerdo de trabajo · documento original" loading="lazy" src="https://docs.google.com/document/d/1yqfCrdEDNRWnlNIl9-7SfepKgwUCpeX1/preview"></iframe>
+        </div>
+        <div class="docu-pie">
+          <a class="enlace-doc" href="https://docs.google.com/document/d/1yqfCrdEDNRWnlNIl9-7SfepKgwUCpeX1/edit?usp=sharing&amp;ouid=111892981349782563331&amp;rtpof=true&amp;sd=true" target="_blank" rel="noopener">
+            Abrir el documento
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7v7M13 3L4 12"/></svg>
+          </a>
+          <a class="enlace-doc" style="background:none;color:var(--ink);border-color:rgba(20,18,15,.28)" href="https://docs.google.com/document/d/1yqfCrdEDNRWnlNIl9-7SfepKgwUCpeX1/export?format=docx" target="_blank" rel="noopener">
+            Descargar .docx
+            <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v9M4.5 7.5L8 11l3.5-3.5M3 13.5h10"/></svg>
+          </a>
+          <p class="pie-nota" style="margin:0">Formato Word, tal como fue firmado. Si el visor no carga, el documento se abre con el botón.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ==================================================================
+     Sala 03 · Síntesis diagnóstica
+     ESQUELETO. Todo el cuerpo es texto de relleno (~1000 palabras) para
+     ver la forma; los títulos y las bajadas de cada apartado sí son los
+     definitivos. Para escribir: reemplaza el contenido de cada
+     <div class="aptdo"> conservando los <span class="frase"> —cada frase
+     es una unidad de escritura para la mano— o pega texto corrido y deja
+     que la página lo divida sola al abrir.
+=================================================================== -->
+<section class="sala sin" id="sintesis" hidden aria-hidden="true" aria-label="Síntesis diagnóstica" tabindex="-1">
+  <button class="volver" id="volverSintesis" type="button">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+    Volver a las secciones
+  </button>
+
+  <div class="sala-marco">
+    <div class="frontis">
+      <p class="rot">Taller de Intervención · Revisión de literatura</p>
+      <h2 class="caida" id="caida">Síntesis diagnóstica</h2>
+      <p class="bajada">Una revisión de literatura sobre trabajo comunitario, cuidados y desigualdad urbana, leída desde el proyecto en el que se inserta esta práctica.</p>
+      <span class="sello-borrador">borrador</span>
+    </div>
+
+    <div class="versiones" role="tablist" aria-label="Modos de lectura">
+      <button class="version" type="button" role="tab" id="ver-man" aria-controls="modo-man" aria-selected="true"><b>A</b> Manuscrito</button>
+      <button class="version" type="button" role="tab" id="ver-docu" aria-controls="modo-man" aria-selected="false"><b>B</b> Documento</button>
+    </div>
+
+    <ol class="indice-sin" id="indiceSin">
+      <li><button type="button" data-ap="1"><span class="n">1</span><span class="t">Introducción</span><span class="p">Ir</span></button></li>
+      <li><button type="button" data-ap="2"><span class="n">2</span><span class="t">Fundación Junto al Barrio: presentación y líneas de trabajo</span><span class="p">Ir</span></button></li>
+      <li><button type="button" data-ap="3"><span class="n">3</span><span class="t">Mujeres, trabajo comunitario y cuidados</span><span class="p">Ir</span></button></li>
+      <li><button type="button" data-ap="4"><span class="n">4</span><span class="t">Desigualdad urbana y desarrollo de las niñeces</span><span class="p">Ir</span></button></li>
+      <li><button type="button" data-ap="5"><span class="n">5</span><span class="t">Modelos y enfoques existentes en la Fundación</span><span class="p">Ir</span></button></li>
+      <li><button type="button" data-ap="6"><span class="n">6</span><span class="t">Diagnóstico y conclusiones</span><span class="p">Ir</span></button></li>
+    </ol>
+
+    <div class="informe modo-manuscrito" id="informe">
+      <svg class="mano" id="mano" viewBox="0 0 120 150" fill="none" aria-hidden="true">
+        <!-- lápiz -->
+        <g stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 132 L26 112 L88 24 L100 33 L38 121 Z"/>
+          <path d="M18 132 L28 124"/>
+          <path d="M26 112 L38 121"/>
+          <path d="M88 24 L100 33"/>
+          <path d="M84 30 L96 39"/>
+          <!-- mano -->
+          <path d="M104 30 c8 -8 18 -3 15 6 l-13 30 c-3 8 -9 14 -17 17 l-24 9 c-9 3 -18 -1 -21 -9"/>
+          <path d="M99 47 c6 -6 14 -2 12 5"/>
+          <path d="M92 60 c6 -5 13 -2 11 5"/>
+          <path d="M83 71 c6 -5 12 -2 10 4"/>
+        </g>
+      </svg>
+
+      <div class="aptdo" id="ap-sin-1">
+        <span class="num">1</span>
+        <h3>Introducción</h3>
+        <p class="nota-esq">Por qué se hace este diagnóstico, desde dónde se mira y qué pregunta intenta responder.</p>
+        <p><span class="frase">Reprehenderit tempore incididunt aliqua nostrud harum labore saepe culpa do veniam minus cumque magna. </span><span class="frase">Quis nihil et ea deserunt et tempore incididunt officia tempor duis deleniti. </span><span class="frase">Irure ex dolores pariatur ullamco sint rerum nostrud dolore et proident rerum impedit molestias assumenda. </span></p>
+        <p><span class="frase">Possimus fuga corrupti at pariatur laborum ad corrupti debitis deserunt placeat voluptatum aliqua ex voluptates cumque cillum deserunt. </span><span class="frase">Officiis cumque eiusmod enim molestias deserunt animi rerum possimus magna quis. </span><span class="frase">Repellendus dolore et quas placeat praesentium distinctio mollitia consectetur voluptas laborum eu aliquip. </span></p>
+      </div>
+
+      <div class="aptdo" id="ap-sin-2">
+        <span class="num">2</span>
+        <h3>Fundación Junto al Barrio: presentación y líneas de trabajo</h3>
+        <p class="nota-esq">Quién es la institución, cómo entiende el trabajo territorial y en qué se traduce eso en su operación.</p>
+        <p><span class="frase">Et qui voluptatum consequat at tempore libero rerum ad cillum placeat cum blanditiis aute quo blanditiis. </span><span class="frase">Optio dolorum expedita anim reprehenderit minim nulla reprehenderit anim anim sit quibusdam pariatur iusto praesentium ipsum in cumque quidem excepturi. </span><span class="frase">Voluptates ut possimus libero tempore cum libero ullamco autem cum et. </span><span class="frase">Magna sunt quod esse nisi deserunt ut ullamco lorem reprehenderit exercitation harum. </span></p>
+        <p><span class="frase">Adipiscing aliqua sunt facilis reprehenderit vero mollitia harum repellendus ea aliquip quibusdam assumenda temporibus autem quas minim irure. </span><span class="frase">Deserunt iusto temporibus esse repudiandae consectetur proident fuga in adipiscing. </span><span class="frase">Corrupti quis accusamus repudiandae harum cillum dolorum deserunt necessitatibus similique deserunt occaecat est cum mollit non repudiandae debitis dolorum elit elit. </span><span class="frase">Blanditiis dolor accusamus occaecat mollitia placeat animi harum ad officia ullamco mollit dolor cupidatat officia proident autem lorem temporibus mollitia minim. </span></p>
+        <p><span class="frase">Ex nam non temporibus nulla minus culpa veniam tempore voluptas cum minim velit eu commodo elit reprehenderit assumenda in repellendus animi voluptate. </span><span class="frase">Consequat consectetur sit ullamco aute minus occaecat culpa elit vero culpa deleniti necessitatibus est provident accusamus cumque. </span><span class="frase">Consequat et laborum omnis repudiandae cumque necessitatibus consequat reprehenderit eveniet amet quod pariatur ipsum reprehenderit fugiat irure repellendus ex et provident repudiandae. </span><span class="frase">Autem laboris labore at sint ducimus eiusmod exercitation saepe facere elit dolore maxime provident saepe voluptates non. </span></p>
+      </div>
+
+      <div class="aptdo" id="ap-sin-3">
+        <span class="num">3</span>
+        <h3>Mujeres, trabajo comunitario y cuidados</h3>
+        <p class="nota-esq">Datos sobre la dedicación de mujeres al trabajo comunitario y estadísticas sobre la distribución de los cuidados.</p>
+        <p><span class="frase">Ducimus facere eveniet temporibus saepe at recusandae accusamus non placeat aute optio ea libero maxime molestias aliqua est impedit aliqua. </span><span class="frase">Quos ea voluptate harum irure vero aute assumenda officia nostrud tempore quibusdam. </span><span class="frase">Deserunt esse quo voluptates soluta officia cumque cupidatat dolorum excepturi quis. </span><span class="frase">Harum amet officia omnis quod amet distinctio similique repudiandae atque voluptates dolore nisi mollit ullamco minim iusto dignissimos eiusmod pariatur. </span></p>
+        <p><span class="frase">Consequat nihil accusamus soluta reprehenderit voluptates debitis provident veniam blanditiis labore pariatur nihil. </span><span class="frase">Odio amet veniam accusamus minim officia magna iusto ea possimus. </span><span class="frase">Officia optio odio consequat tempor est nisi esse iusto. </span><span class="frase">Pariatur non quas dolores proident deleniti placeat necessitatibus nulla. </span></p>
+        <p><span class="frase">Mollitia amet vero do sit amet saepe sint voluptates repellendus laborum placeat laboris. </span><span class="frase">Quo debitis libero saepe dolores qui mollit deserunt cupidatat aute soluta mollitia ut consequat sit aliqua eos quo esse. </span><span class="frase">Minim expedita saepe praesentium laborum atque tempor omnis excepteur. </span><span class="frase">Odio placeat lorem iusto harum similique occaecati laborum sed quas qui. </span></p>
+      </div>
+
+      <div class="aptdo" id="ap-sin-4">
+        <span class="num">4</span>
+        <h3>Desigualdad urbana y desarrollo de las niñeces</h3>
+        <p class="nota-esq">Estadísticas sobre cómo la estructura de la desigualdad urbana condiciona el desarrollo de niños, niñas y adolescentes.</p>
+        <p><span class="frase">Pariatur lorem culpa expedita minim repellendus blanditiis necessitatibus non at saepe ipsum quis iusto. </span><span class="frase">Veniam irure cum eiusmod libero consectetur corrupti quos anim minim voluptate nam provident debitis reprehenderit praesentium in tempor voluptates impedit saepe aute. </span><span class="frase">Saepe amet mollit minim elit eiusmod duis fuga ullamco facilis facere incididunt amet laborum officiis iusto lorem. </span><span class="frase">Magna necessitatibus quis dolore repellendus vero enim iusto id proident anim omnis debitis expedita enim temporibus. </span></p>
+        <p><span class="frase">Voluptatum tempor cupidatat enim in similique eos quos duis sit autem et quibusdam odio exercitation qui officiis deleniti repudiandae. </span><span class="frase">Voluptas assumenda assumenda ex non quas minim repellendus amet deleniti omnis enim saepe. </span><span class="frase">Odio nam sunt sunt enim quis irure iusto fuga consequat eveniet blanditiis nisi harum anim rerum. </span><span class="frase">Libero adipiscing velit lorem officiis facere soluta quos irure optio mollitia facilis molestias ex similique lorem. </span></p>
+        <p><span class="frase">Officia tempore ex cupidatat sit deleniti vero rerum dolore libero nam enim fuga impedit. </span><span class="frase">Ducimus incididunt blanditiis ullamco ut voluptatum reprehenderit at odio minus eveniet molestias sint rerum impedit elit cum proident ad incididunt eligendi. </span><span class="frase">Aute voluptatum quibusdam incididunt commodo eu dolor optio deserunt praesentium corrupti eos accusamus soluta est quos. </span><span class="frase">Libero ex cillum esse enim sunt necessitatibus rerum officia facere culpa facere impedit aute occaecat laborum. </span></p>
+      </div>
+
+      <div class="aptdo" id="ap-sin-5">
+        <span class="num">5</span>
+        <h3>Modelos y enfoques existentes en la Fundación</h3>
+        <p class="nota-esq">Herramientas de gestión comunitaria, cartera de proyectos y el lineamiento institucional donde esta visión podría enlazarse.</p>
+        <p><span class="frase">Fugiat deserunt quis excepturi est quidem accusamus non consectetur eligendi. </span><span class="frase">Eligendi sunt facilis dignissimos officia et rerum blanditiis fuga commodo necessitatibus qui quis dignissimos at. </span><span class="frase">Cum placeat quo quas consectetur commodo sed nihil repellendus officiis lorem aliqua libero assumenda placeat. </span><span class="frase">Laboris deserunt voluptate reprehenderit recusandae laboris omnis minim eiusmod lorem commodo anim. </span></p>
+        <p><span class="frase">Do quos commodo vero minus nisi exercitation aliqua corrupti occaecat nam accusamus deserunt lorem dolor quos omnis blanditiis. </span><span class="frase">Laborum repellendus id at elit eligendi dolores labore consectetur occaecat rerum cumque ad eos. </span><span class="frase">Nihil quidem mollit debitis sed officia cumque fuga tempore cupidatat ipsum deleniti. </span><span class="frase">Saepe magna proident debitis non quas occaecat anim assumenda officia iusto atque laboris debitis excepteur deserunt quibusdam optio labore in. </span></p>
+        <p><span class="frase">Ut culpa adipiscing irure optio ut et excepteur libero facere molestias nisi ad cillum similique. </span><span class="frase">Excepteur assumenda sed quas facilis rerum similique maxime eu laboris lorem ad. </span><span class="frase">Ad animi cumque ea sunt expedita dolorum quas quo veniam incididunt repellendus cupidatat. </span><span class="frase">Placeat occaecat occaecati harum repellendus elit eligendi at soluta eiusmod facilis sed voluptas dolore. </span></p>
+      </div>
+
+      <div class="aptdo" id="ap-sin-6">
+        <span class="num">6</span>
+        <h3>Diagnóstico y conclusiones</h3>
+        <p class="nota-esq">La lectura propia a partir de la revisión de literatura: qué se concluye y qué queda abierto.</p>
+        <p><span class="frase">Et eos occaecat dolore officia fuga dignissimos culpa tempor iusto excepturi ducimus corrupti lorem dolore adipiscing anim laboris repellendus assumenda distinctio. </span><span class="frase">Vero quo debitis consequat rerum pariatur dolor quos reprehenderit id provident excepturi omnis fuga ad voluptates cupidatat libero velit at nobis. </span><span class="frase">Sed autem provident esse impedit ullamco aliqua iusto minim sunt. </span><span class="frase">Cumque rerum placeat fugiat anim duis optio omnis id ea. </span></p>
+        <p><span class="frase">Atque atque blanditiis odio rerum eos accusamus cupidatat quod at excepteur laborum id voluptate praesentium sint provident dolore tempore vero laborum. </span><span class="frase">Anim exercitation voluptas do ullamco ipsum repellendus anim placeat rerum eiusmod atque anim ex incididunt sint occaecat. </span><span class="frase">Rerum voluptates nulla placeat accusamus ipsum laboris animi qui do. </span><span class="frase">Deserunt irure tempor proident eos do proident dolor provident nobis rerum excepteur quas enim. </span></p>
+        <p><span class="frase">Sed debitis autem dolore nobis exercitation tempore voluptate quis esse tempore dignissimos. </span><span class="frase">Praesentium dolores optio ut quas dolorum optio optio amet harum cupidatat libero soluta proident ipsum. </span><span class="frase">Velit nihil aliquip quis soluta harum omnis esse consequat sit ut irure tempore veniam quidem. </span><span class="frase">Saepe eu in animi praesentium esse recusandae eu magna laboris distinctio officiis cupidatat quos commodo tempor autem molestias ut nam. </span></p>
+      </div>
+
+      <div class="aptdo" id="ap-sin-ref">
+        <span class="num">*</span>
+        <h3>Referencias</h3>
+        <p class="nota-esq">Norma APA, 7.ª edición: orden alfabético por apellido y sangría francesa. Acá van las fuentes de la revisión de literatura; abajo quedan las institucionales que ya se citan en el portafolio.</p>
+        <ul class="referencias">
+          <li>Fundación Junto al Barrio. (2025). <em>Reporte anual Junto al Barrio 2025</em>.</li>
+        </ul>
+      </div>
+
+      <p class="pie-obra">Texto de relleno: el contenido definitivo se escribe sobre esta misma estructura. Los títulos y las bajadas de los seis apartados sí son los que van.</p>
+    </div>
+  </div>
+</section>
+
+
+
+<script src="bitacora-contenido.js?v=5"></script>
+<script>
+/* ------------------------------------------------------------------
+   Fotos e índice de secciones.
+   Para usar tus imágenes: reemplaza cada URL por "img/nombre.jpg".
+   El orden de SECCIONES es el orden de las caras del prisma.
+------------------------------------------------------------------ */
+const SECCIONES = [
+  "Antecedentes y presentación",
+  "Acuerdo de trabajo",
+  "Síntesis diagnóstica",
+  "Bitácora"
+];
+
+/* Secciones con sala propia: al hacer clic en la cara de frente se entra.
+   La sala del portafolio —el panel con la carta Gantt del semestre— quedó
+   guardada entera en momento-2.html; para recolgarla, añade 0:"sala-plan". */
+const CON_SALA = { 0: "antecedentes", 1: "acuerdo", 2: "sintesis", 3: "libreta" };
+/* 0 · la carpeta de antecedentes; 1 · el expediente del acuerdo de trabajo;
+   2 · la síntesis diagnóstica; 3 · la bitácora, que es una libreta */
+
+/* ------------------------------------------------------------------
+   Fotos propias (Drive: GRANEROS CREA y CAPACITACIÓN EN COMUNICACIÓN).
+   Selección en orden cronológico del montaje. De las doce de Graneros,
+   seis eran el mismo encuadre del galpón vacío: quedó una sola como
+   plano de situación y mandan los paneles, que es donde se ve el trabajo.
+   Los archivos descartados siguen en img/ por si los quieres recuperar:
+   graneros-01, 02, 03, 04, 06, 07.
+------------------------------------------------------------------ */
+const PROPIAS = {
+  espacio:   "img/graneros-05.jpg",       /* el galpón antes del montaje */
+  identidad: "img/graneros-08.jpg",       /* panel "Nuestra identidad" */
+  collage:   "img/graneros-09.jpg",       /* collage en proceso */
+  mural:     "img/graneros-10.jpg",       /* el mural terminado */
+  detalle:   "img/graneros-11.jpg",       /* detalle de un panel */
+  muestra:   "img/graneros-12.jpg",       /* la muestra montada */
+  grupo:     "img/capacitacion-01.jpg"    /* capacitación en comunicación */
+};
+
+/* ocho caras: las pares llevan sección, las impares sólo fotografía */
+const FOTO_CARA = [
+  PROPIAS.muestra,     /* 01 Portafolio */
+  PROPIAS.espacio,
+  PROPIAS.grupo,       /* 02 Acuerdo de trabajo */
+  PROPIAS.identidad,
+  PROPIAS.mural,       /* 03 Síntesis diagnóstica */
+  PROPIAS.collage,
+  PROPIAS.detalle,     /* 04 Bitácora */
+  "img/foto-06.jpg"
+];
+
+/* el resto del anillo: material de archivo, para que las propias no se repitan */
+const RELLENO = Array.from({length:17}, (_,i) =>
+  `img/foto-${String(i + 1).padStart(2,"0")}.jpg`);
+
+const IMAGES = FOTO_CARA.concat(RELLENO);
+
+const SECS  = SECCIONES.length;              /* 4 secciones */
+const CARAS = SECS * 2;                      /* 8 caras: la sección va cara por medio,
+                                                así el prisma conserva cuerpo */
+
+const hero   = document.getElementById("hero");
+const wheel  = document.getElementById("wheel");
+const wrap   = document.querySelector(".wheel-wrap");
+const veil   = document.querySelector(".veil");
+const texto  = document.getElementById("contenido");
+const pista  = document.getElementById("pista");
+const senal  = document.getElementById("senal");
+const chico  = matchMedia("(max-width:640px)");
+const RM     = matchMedia("(prefers-reduced-motion: reduce)");
+
+const acotar = (v,a,b) => Math.max(a, Math.min(b, v));
+const suave  = t => t * t * (3 - 2 * t);
+/* smootherstep: arranca y termina con derivada cero, no sólo con pendiente suave */
+const muySuave = t => t * t * t * (t * (t * 6 - 15) + 10);
+const GRA    = Math.PI / 180;
+
+/* ------------------------------------------------------------------
+   Seguimiento sereno.
+   El scroll no mueve nada: fija un destino. El valor real viaja hacia
+   ese destino a velocidad de crucero —con techo, así da igual que la
+   rueda del mouse llegue en un golpe o en veinte— y sólo frena al
+   llegar. Es lo mismo para el morfeo, para el giro y para el encaje.
+------------------------------------------------------------------ */
+function avanzar(s, objetivo, dt, r, vmax){
+  const v0 = vmax === undefined ? r.vmax : vmax;
+  const d = objetivo - s.x, dist = Math.abs(d);
+  if (dist < 1e-5){ s.x = objetivo; s.v = 0; return s.x; }
+  /* velocidad pareja casi todo el trayecto; sólo el último tramo (freno)
+     desacelera, y lo hace de forma constante, sin cola exponencial */
+  const vDeseada = Math.sign(d) * v0 * Math.sqrt(Math.min(1, dist / r.freno));
+  s.v += (vDeseada - s.v) * (1 - Math.exp(-dt / r.arranque));
+  const paso = s.v * dt;
+  if (Math.abs(paso) >= dist){ s.x = objetivo; s.v = 0; } else s.x += paso;
+  return s.x;
+}
+
+/* diferencia más corta dentro de un ciclo */
+const vuelta = (d, per) => (((d % per) + per * 1.5) % per) - per / 2;
+
+/* ------------------------------------------------------------------
+   Un solo juego de tarjetas sirve para el círculo y para el prisma.
+   Escritorio: 16 fotos, sobreviven las pares. Móvil: 8, todas.
+------------------------------------------------------------------ */
+let tarjetas = [];
+function armar(){
+  wheel.textContent = "";
+  tarjetas = [];
+  /* el anillo mantiene su densidad aunque haya pocas secciones */
+  const POR_CARA = chico.matches ? 1 : 2;   /* 8 tarjetas en móvil, 16 en escritorio */
+  const n = CARAS * POR_CARA;
+  const cada = 360 / n;
+
+  for (let i = 0; i < n; i++){
+    const card = document.createElement("figure");
+    card.className = "card";
+
+    const img = new Image();
+    const cara0 = (i % POR_CARA === 0) ? i / POR_CARA : -1;
+    img.src = cara0 >= 0 ? FOTO_CARA[cara0 % FOTO_CARA.length]
+                         : RELLENO[i % RELLENO.length];
+    img.alt = "";
+    img.loading = i < 8 ? "eager" : "lazy";
+    img.decoding = "async";
+    img.addEventListener("error", () => { img.style.visibility = "hidden"; }, { once:true });
+    card.appendChild(img);
+
+    const cara = (i % POR_CARA === 0) ? i / POR_CARA : -1;
+    let rotulo = null;
+    if (cara >= 0){
+      rotulo = document.createElement("figcaption");
+      rotulo.innerHTML = `<span class="num"></span><span class="tit"></span>`;
+      card.appendChild(rotulo);
+    }
+
+    img.style.setProperty("--d", Math.min(i * 42, 620) + "ms");
+    wheel.appendChild(card);
+    tarjetas.push({ el:card, rotulo, ang:i * cada, cara, seccion:cara, jitter:(i % 3 - 1) * 3 });
+  }
+  M = medidas();
+  renumerar();
+}
+
+/* ------------------------------------------------------------------
+   Estado
+------------------------------------------------------------------ */
+const CRUCERO  = 2;          /* °/s de deriva, sólo en la portada */
+/* ------------------------------------------------------------------
+   El ritmo del sitio. Un solo lugar donde tocarlo.
+   El scroll no mueve nada: fija un destino. La velocidad con que se
+   llega es siempre la misma, se scrollee de a poco o de un manotazo.
+   freno = tramo final donde desacelera · arranque = segundos de rampa
+------------------------------------------------------------------ */
+/* Estos números ya no imponen el ritmo: lo impone el scroll. Lo que hacen
+   es quitarle los saltos, porque la rueda del mouse llega a golpes de unos
+   cien píxeles y atarse a ella en crudo se siente a tirones. El techo de
+   velocidad es alto a propósito —sólo interviene ante un salto brusco— y
+   el frenado es corto, para que el prisma quede pegado a la mano.
+   Se sigue entrando algo más lento a la rueda que saliendo de la portada:
+   esa parte del carácter se conserva. */
+const V_MORF_SALE  = 2.60;  /* morfeos/s al despegar de la portada */
+const V_MORF_LLEGA = 1.60;  /* morfeos/s al entrar en la rueda */
+const RITMO_MORF   = { freno:0.05, arranque:0.11 };
+const RITMO_SEC    = { vmax:2.60, freno:0.12, arranque:0.13 };
+const PASO     = 360 / CARAS;
+const VH_MORF  = 1.25;       /* pantallas que dura la transformación */
+/* Pantallas de scroll que cuesta cada sección. Con 0.72 había que recorrer
+   casi una pantalla entera para pasar de una a otra y el tránsito se hacía
+   pesado; con 0.45 son unas tres muescas de rueda, que es lo que uno espera
+   que cueste pasar de página. El giro por sección es el mismo, sólo cambia
+   cuánto scroll hay que gastar para conseguirlo. */
+const VH_SEC   = 0.45;
+
+const S = { giro:0, vel:CRUCERO, arrastrando:false, tilt:0, t:0, p:0, pObjetivo:0, sec:0,
+            giroIni:0, secIni:0, secPintada:-1, navVisible:null, f0:0, morfeando:false,
+            /* posición continua entre láminas: no salta de una a otra, viaja */
+            secPos:0,
+            /* seguidores: valor y velocidad, para que nada arranque ni pare de golpe */
+            mp:{ x:0, v:0 }, ms:{ x:0, v:0 },
+            yPrev:-1, tMov:0, dir:0 };
+
+const envolver = g => ((g % 360) + 360) % 360;
+/* giro que corresponde a una posición de sección, y su inversa */
+const giroDeSec = s => -(S.f0 + s * 2) * PASO;
+const secDeGiro = g => (-g / PASO - S.f0) / 2;
+/* mantiene secPos pegada al giro real cuando manda el dedo o la deriva.
+   El anillo puede haber dado vueltas: se vuelve a expresar cerca del
+   tramo de secciones, para que el viaje siguiente no sea absurdo.
+   La velocidad de la deriva se traspasa tal cual: el giro nunca se
+   detiene entre la portada y la rueda, es un solo movimiento */
+function sincronizarSec(){
+  S.secPos += vuelta(secDeGiro(S.giro) - S.secPos, SECS);
+  S.secPos = ((((S.secPos + 0.5) % SECS) + SECS) % SECS) - 0.5;
+  S.ms.x = S.secPos;
+  S.ms.v = acotar(-S.vel / (2 * PASO), -RITMO_SEC.vmax, RITMO_SEC.vmax);
+}
+
+const espacio  = document.querySelector(".scroll-space");
+const indice   = document.getElementById("controles");
+const indActual= document.getElementById("indiceActual");
+document.getElementById("indiceTotal").textContent = `/ ${String(SECS).padStart(2,"0")}`;
+
+const cta = document.querySelector(".cta");
+cta.addEventListener("pointerdown", e => e.stopPropagation());
+cta.addEventListener("click", e => {
+  e.preventDefault();
+  irASeccion(0, true);            /* baja hasta la primera sección */
+});
+
+const flechaIzq = document.getElementById("flechaIzq");
+const flechaDer = document.getElementById("flechaDer");
+const puntos    = document.getElementById("puntos");
+
+for (let i = 0; i < SECS; i++){
+  const li = document.createElement("li");
+  const b  = document.createElement("button");
+  b.type = "button";
+  b.setAttribute("aria-label", `Ir a la sección ${i + 1}`);
+  b.addEventListener("pointerdown", e => e.stopPropagation());
+  b.addEventListener("click", () => irASeccion(i, true));
+  li.appendChild(b);
+  puntos.appendChild(li);
+}
+const botonesPunto = [...puntos.querySelectorAll("button")];
+
+[flechaIzq, flechaDer].forEach(b => b.addEventListener("pointerdown", e => e.stopPropagation()));
+/* mueven el scroll de verdad, con su propia animación: así también acá
+   el prisma va detrás del scroll y no por su cuenta */
+flechaIzq.addEventListener("click", () => irASeccion(S.sec - 1, true));
+flechaDer.addEventListener("click", () => irASeccion(S.sec + 1, true));
+
+/* la cara que quedó al frente pasa a ser la sección 01 y el resto se
+   renumera en orden; ocurre antes de que los rótulos se vean */
+function renumerar(){
+  for (const c of tarjetas){
+    if (c.cara < 0) continue;
+    const rel = (((c.cara - S.f0) % CARAS) + CARAS) % CARAS;
+    /* la sección vive en las caras pares respecto de la cara inicial */
+    c.seccion = (rel % 2 === 0) ? rel / 2 : -1;
+    if (!c.rotulo) continue;
+    if (c.seccion < 0){ c.rotulo.style.display = "none"; continue; }
+    c.rotulo.style.display = "";
+    c.rotulo.querySelector(".num").textContent =
+      `Sección ${String(c.seccion + 1).padStart(2,"0")}`;
+    c.rotulo.querySelector(".tit").textContent = SECCIONES[c.seccion];
+  }
+}
+
+function medirEspacio(){
+  espacio.style.height = ((VH_MORF + SECS * VH_SEC + 0.35) * 100) + "svh";
+}
+medirEspacio();
+
+function irASeccion(n, suaveScroll){
+  const destino = innerHeight * VH_MORF + acotar(n, 0, SECS - 1) * innerHeight * VH_SEC;
+  window.scrollTo({ top:destino, behavior: suaveScroll ? "smooth" : "auto" });
+}
+
+function medidas(){
+  const R  = wrap.offsetWidth / 2;
+  const cw = tarjetas.length ? tarjetas[0].el.offsetWidth  : 160;
+  const ch = tarjetas.length ? tarjetas[0].el.offsetHeight : 190;
+  return { R, cw, ch, radio:(cw / 2) / Math.tan(Math.PI / CARAS) };
+}
+let M;
+armar();
+/* el escalonado arranca en el cuadro siguiente: nada aparece de golpe */
+requestAnimationFrame(() => requestAnimationFrame(() => wheel.classList.add("listo")));
+
+let tRedim;
+function redimensionar(){ clearTimeout(tRedim); tRedim = setTimeout(() => { armar(); medirEspacio(); }, 140); }
+addEventListener("resize", redimensionar);
+chico.addEventListener("change", armar);
+
+/* el prisma crece hasta ocupar cómodamente la pantalla */
+function escalaPrisma(){
+  const alto = Math.min(innerHeight * 0.52, 440);
+  return acotar(alto / M.ch, 1, 2.2);
+}
+
+let escPrev = -1;
+let tPrev = performance.now();
+
+function bucle(ahora){
+  const dt = acotar((ahora - tPrev) / 1000, 0, 0.05);   /* nunca negativo: invertiría el suavizado */
+  tPrev = ahora;
+
+  /* el morfeo se mapea DIRECTO al scroll: así nunca depende de cuántos
+     cuadros alcance a correr el bucle. La suavidad la da la curva, no un
+     filtro de retardo */
+  /* La rueda del mouse llega a saltos de ~100px: atar el giro 1:1 al scroll
+     es lo que se sentía a tirones. El scroll fija un DESTINO y el valor real
+     lo persigue con un seguimiento crítico, independiente de los fps.
+     Todo lo demás —velo, texto, señal— se deriva de este mismo valor, así
+     nunca puede quedar una parte adelantada y otra atrás. */
+  const pDestino = acotar(scrollY / (innerHeight * VH_MORF), 0, 1);
+  S.pObjetivo = pDestino;
+  if (!S.arrancado){ S.arrancado = true; S.mp.x = pDestino; }   /* al recargar, sin salto*/
+  /* cuanto más rueda se ve, más lento avanza: la entrada es cinematográfica.
+     De vuelta hacia arriba pasa lo mismo al revés, y por eso sale ganando aire */
+  const vMorf = V_MORF_SALE + (V_MORF_LLEGA - V_MORF_SALE) * S.mp.x;
+  S.p = avanzar(S.mp, pDestino, dt, RITMO_MORF, vMorf);
+
+  const p = S.p;
+  S.t = muySuave(acotar((p - 0.05) / 0.85, 0, 1));
+  const t = S.t;
+
+  const salida = muySuave(acotar((p - 0.02) / 0.34, 0, 1));
+  /* una variable CSS en un padre recalcula estilos de todo el subárbol:
+     estas se escriben en el propio elemento, cuadro a cuadro */
+  texto.style.opacity = (1 - salida).toFixed(3);
+  texto.style.filter  = salida > 0.002 ? `blur(${(salida * 6).toFixed(2)}px)` : "";
+  senal.style.opacity = (1 - Math.min(1, salida * 1.6)).toFixed(3);
+  veil.style.opacity  = (1 - t).toFixed(3);
+  pista.style.opacity = (t * t * 0.9).toFixed(3);
+
+  /* el texto ya desvanecido no debe seguir capturando clics del prisma */
+  const pasable = salida > 0.5;
+  if (S.textoPasable !== pasable){
+    S.textoPasable = pasable;
+    texto.style.setProperty("--txt-pe", pasable ? "none" : "auto");
+  }
+
+  /* ---- la sección la manda el scroll, de forma continua ---- */
+  const yTramo = scrollY - innerHeight * VH_MORF;
+  /* posición REAL entre secciones: 1.4 significa que vas a mitad de camino
+     entre la segunda y la tercera, y el prisma tiene que estar ahí, no en
+     una ni en la otra. Esto es lo que devuelve el mando a la mano */
+  const bruta = acotar(yTramo / (innerHeight * VH_SEC), 0, SECS - 1);
+  /* El encaje va a favor de hacia donde ibas. Redondear a secas obliga a
+     cruzar la mitad de la sección para que el gesto cuente: si te quedas
+     corto, el prisma se devuelve y da la sensación de que el scroll no
+     agarró. Con el sesgo basta con recorrer un tercio para que el viaje
+     quede comprometido, que es como se comporta cualquier deslizamiento. */
+  S.sec = acotar(Math.round(bruta + 0.25 * (S.dir || 0)), 0, SECS - 1);
+
+  /* mientras el scroll se mueva, manda el scroll. Cuando se detiene —y sólo
+     entonces— una cara termina de encajar al frente */
+  if (scrollY !== S.yPrev){
+    if (S.yPrev >= 0 && scrollY !== S.yPrev) S.dir = Math.sign(scrollY - S.yPrev);
+    S.yPrev = scrollY; S.tMov = ahora;
+  }
+  const quieto = (ahora - S.tMov) > 150;
+
+  /* Y al detenerse no encaja el prisma: encaja EL SCROLL. Antes el prisma
+     se acomodaba solo y la barra de scroll se quedaba donde el gesto la
+     había dejado; a partir de ahí los dos iban desfasados y la muesca
+     siguiente ya no valía lo mismo que la anterior. Moviendo el scroll al
+     borde de la sección, todo lo demás lo sigue —que es la regla de esta
+     página— y cada gesto vuelve a costar lo mismo que el anterior. */
+  if (quieto && !S.arrastrando && !salaEnPantalla() && yTramo > 0 && t > 0.55){
+    const donde = innerHeight * VH_MORF + S.sec * innerHeight * VH_SEC;
+    if (Math.abs(scrollY - donde) > 2 && scrollY < document.documentElement.scrollHeight - innerHeight - 2){
+      window.scrollTo({ top:donde, behavior: RM.matches ? "auto" : "smooth" });
+    }
+  }
+  /* el giro deja de ser deriva y pasa a ser viaje apenas empieza el morfeo:
+     no hay un anillo que se frena y después un prisma que arranca, hay un
+     solo movimiento que cruza la transformación sin detenerse */
+  if (!S.arrastrando){
+    /* entrar y salir tienen umbrales distintos: quedarse justo en el borde
+       no debe renumerar las caras una y otra vez */
+    if (!S.morfeando && t > 0.02){
+      S.morfeando = true;
+      /* la cara que ya está al frente pasa a ser la sección 01: el viaje
+         de entrada nunca supera media cara */
+      S.f0 = Math.round(-S.giro / PASO);
+      renumerar();
+      sincronizarSec();            /* arranca desde donde quedó, con su velocidad */
+    } else if (S.morfeando && t < 0.006){
+      S.morfeando = false;
+    }
+
+    if (S.morfeando){
+      /* el destino es la posición del scroll mientras se scrollea, y la cara
+         entera recién cuando se suelta. Sin atajos por el anillo: si el
+         scroll sube dos secciones, la rueda desanda esas dos */
+      S.secPos = avanzar(S.ms, quieto ? S.sec : bruta, dt, RITMO_SEC);
+      S.giro = envolver(giroDeSec(S.secPos));
+      S.vel = 0;
+    } else {
+      const k = 1 - Math.pow(0.55, dt);
+      S.vel  += (CRUCERO - S.vel) * k;      /* la portada respira, nada más */
+      S.giro = envolver(S.giro + S.vel * dt);
+      sincronizarSec();
+    }
+    S.tilt += (0 - S.tilt) * (1 - Math.pow(0.35, dt));
+  } else {
+    S.giro = envolver(S.giro);
+    sincronizarSec();   /* manda el dedo: al soltar se sigue desde ahí */
+  }
+
+  indice.style.opacity = (t * t).toFixed(3);
+  const navOp = acotar((t - 0.55) / 0.45, 0, 1).toFixed(3);
+  flechaIzq.style.opacity = navOp;
+  flechaDer.style.opacity = navOp;
+  puntos.style.opacity    = navOp;
+
+  if (S.navVisible !== (navOp > 0.02)){
+    S.navVisible = navOp > 0.02;
+    flechaIzq.hidden = flechaDer.hidden = !S.navVisible;
+  }
+
+  /* el número y los puntos van con el prisma, no con la barra de scroll:
+     si el giro todavía está a mitad de camino, el índice tampoco ha llegado */
+  const secVista = ((Math.round(S.secPos) % SECS) + SECS) % SECS;
+  if (S.secPintada !== secVista){
+    S.secPintada = secVista;
+    indActual.textContent = String(secVista + 1).padStart(2,"0");
+    botonesPunto.forEach((b,i) => b.setAttribute("aria-current", i === secVista ? "true" : "false"));
+    flechaIzq.disabled = secVista === 0;
+    flechaDer.disabled = secVista === SECS - 1;
+    flechaIzq.style.opacity = secVista === 0 ? ".35" : "";
+    flechaDer.style.opacity = secVista === SECS - 1 ? ".35" : "";
+    pista.textContent = (CON_SALA[secVista] !== undefined)
+      ? "Haz clic en la lámina para entrar"
+      : "Haz clic en una sección";
+  }
+
+  /* dos gestos encadenados, no simultáneos:
+     A) el anillo se recoge y se acuesta   B) cada foto se para como pared */
+  const tA = muySuave(acotar(t / 0.58, 0, 1));
+  const tB = muySuave(acotar((t - 0.34) / 0.66, 0, 1));
+
+  /* grupo: sube al centro de la pantalla, crece y recién entonces se inclina */
+  const esc = 1 + (escalaPrisma() - 1) * tA;
+  const ty  = (innerHeight * 0.45 - wrap.offsetTop) * tA;
+  const rx  = (-9 * tB) + S.tilt * tB;
+  wheel.style.transform =
+    `translateY(${ty.toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) scale(${esc.toFixed(3)})`;
+
+  /* el rótulo no debe crecer con el prisma */
+  if (Math.abs(esc - escPrev) > 0.01){
+    wheel.style.setProperty("--esc", esc.toFixed(3));
+    escPrev = esc;
+  }
+
+  /* cada foto viaja de su punto del círculo a su cara del prisma */
+  const radioMix = M.R + (M.radio - M.R) * tA;
+  for (const c of tarjetas){
+    const a  = c.ang + S.giro;
+    const ar = a * GRA;
+    const esCara = c.cara >= 0;
+
+    /* hacia dónde mira la foto AHORA: en el círculo mira a cámara,
+       en el prisma mira hacia afuera */
+    const mira = Math.cos(a * tB * GRA);
+
+    const x = radioMix * Math.sin(ar);
+    const y = -M.R * Math.cos(ar) * (1 - tA);
+    const z = M.radio * Math.cos(ar) * tA;
+
+    const escala = esCara ? 1 : 1 - tA * 0.35;
+    c.el.style.transform =
+      `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) ` +
+      `rotateY(${(a * tB).toFixed(2)}deg) ` +
+      `rotate(${((a + c.jitter) * (1 - tA)).toFixed(2)}deg) ` +
+      `scale(${escala.toFixed(3)})`;
+
+    /* opacidad y transform componen; radio, sombra y brillo repintan.
+       Estas últimas sólo se tocan cuando el valor cambia de verdad */
+    c.el.style.opacity = (esCara ? 1 : acotar(1 - tA * 1.9, 0, 1)).toFixed(3);
+
+    const pasa = (esCara || tA < 0.4);
+    if (c.pasa !== pasa){ c.pasa = pasa; c.el.style.pointerEvents = pasa ? "auto" : "none"; }
+
+    const radio = Math.round(14 * (1 - tA));
+    if (c.radio !== radio){ c.radio = radio; c.el.style.borderRadius = radio + "px"; }
+
+    const plano = tA > 0.5;
+    if (c.plano !== plano){
+      c.plano = plano;
+      c.el.style.boxShadow = plano ? "none"
+        : "0 18px 40px -22px rgba(0,0,0,.45), 0 2px 6px rgba(0,0,0,.06)";
+    }
+
+    /* luz direccional: la cara de frente clara, las laterales apagadas */
+    const luz = Math.round((1 - tB * (1 - (0.45 + 0.55 * Math.max(0, mira)))) * 50) / 50;
+    if (c.luz !== luz){ c.luz = luz; c.el.style.filter = `brightness(${luz})`; }
+
+    /* el rótulo se enciende sólo en la cara que se está mirando:
+       entra desde abajo, gana opacidad y se le prende un halo */
+    if (c.rotulo){
+      const foco = tB * acotar((mira - 0.62) / 0.36, 0, 1);
+      c.rotulo.style.opacity = foco.toFixed(3);
+      c.rotulo.style.transform = `translateY(${((1 - foco) * 14).toFixed(1)}px)`;
+
+      const puedeEntrar = foco > 0.86 && CON_SALA[c.seccion] !== undefined;
+      if (c.cursorPuesto !== puedeEntrar){
+        c.cursorPuesto = puedeEntrar;
+        c.el.style.cursor = puedeEntrar ? "zoom-in" : "";
+      }
+
+      const paso = Math.round(foco * 12);            /* cuantizado: la sombra repinta */
+      if (c.pasoFoco !== paso){
+        c.pasoFoco = paso;
+        const f = paso / 12;
+        c.rotulo.style.textShadow =
+          `0 1px 3px rgba(0,0,0,${(0.55 * f).toFixed(2)}), ` +
+          `0 2px 18px rgba(0,0,0,${(0.45 * f).toFixed(2)}), ` +
+          `0 0 ${(30 * f).toFixed(0)}px rgba(255,255,255,${(0.42 * f).toFixed(2)})`;
+      }
+    }
+  }
+
+  requestAnimationFrame(bucle);
+}
+requestAnimationFrame(bucle);
+
+/* ------------------------------------------------------------------
+   Arrastre: horizontal gira, vertical inclina apenas
+------------------------------------------------------------------ */
+let idActivo = null, xPrev = 0, yPrev = 0;
+const muestras = [], VENTANA = 90;
+
+hero.addEventListener("pointerdown", e => {
+  if (idActivo !== null) return;                 /* multitáctil: manda el primer dedo */
+  idActivo = e.pointerId;
+  hero.setPointerCapture(e.pointerId);
+  xPrev = e.clientX; yPrev = e.clientY;
+  S.xIni = e.clientX; S.yIni = e.clientY;
+  S.giroIni = S.giro;
+  S.secIni  = S.sec;
+  const bajo = e.target.closest(".card");
+  S.tocada = tarjetas.find(c => c.el === bajo) || null;
+  S.arrastrando = true;
+  muestras.length = 0;
+  muestras.push({ t:e.timeStamp, a:0 });
+});
+
+hero.addEventListener("pointermove", e => {
+  if (e.pointerId !== idActivo) return;
+  /* en el prisma el dedo rinde más: ~72px bastan para pasar de sección */
+  const dx = (e.clientX - xPrev) * (S.t > 0.5 ? 0.62 : 0.42);
+  const dy = (e.clientY - yPrev) * 0.10;
+  xPrev = e.clientX; yPrev = e.clientY;
+
+  S.giro += dx;
+  S.tilt = acotar(S.tilt - dy, -13, 13);
+
+  const acc = (muestras.length ? muestras[muestras.length - 1].a : 0) + dx;
+  muestras.push({ t:e.timeStamp, a:acc });
+  while (muestras.length > 2 && e.timeStamp - muestras[0].t > VENTANA) muestras.shift();
+});
+
+function soltar(e){
+  if (e.pointerId !== idActivo) return;
+  idActivo = null;
+  S.arrastrando = false;
+
+  const recorrido = Math.hypot(e.clientX - S.xIni, e.clientY - S.yIni);
+
+  /* clic seco sobre una cara lateral: esa cara pasa al frente */
+  if (S.t > 0.5 && recorrido < 7 && S.tocada && S.tocada.cara >= 0){
+    const a = (((S.tocada.ang + S.giro) % 360) + 540) % 360 - 180;
+    if (a > 12)       irASeccion(S.sec + 1, false);
+    else if (a < -12) irASeccion(S.sec - 1, false);
+    else if (CON_SALA[S.tocada.seccion] !== undefined){
+      abrirSala(S.tocada.seccion);
+    }
+    return;
+  }
+
+  const f = muestras[0], l = muestras[muestras.length - 1];
+  const lapso = (l.t - f.t) / 1000;
+  const v = lapso > 0.008 ? (l.a - f.a) / lapso : 0;   /* °/s del lanzamiento */
+
+  if (S.t > 0.5){
+    /* un gesto mueve una sección: se proyecta el envión 0.18s y basta con
+       recorrer el 30% de una cara para que la sección quede comprometida */
+    const proyectado = S.giro + acotar(v * 0.18, -PASO * 1.5, PASO * 1.5);
+    const bruto = (S.giroIni - proyectado) / PASO;
+    const avance = bruto >= 0.34 ? 1 : (bruto <= -0.34 ? -1 : 0);
+    irASeccion(acotar(S.secIni + avance, 0, SECS - 1), false);
+    return;
+  }
+  S.vel = Math.abs(v) < 12 ? CRUCERO : acotar(v, -220, 220);   /* envión, no volantazo */
+}
+hero.addEventListener("pointerup", soltar);
+hero.addEventListener("pointercancel", soltar);
+
+/* al posarse sobre una foto la rueda desacelera; nunca corta en seco */
+if (matchMedia("(hover:hover) and (pointer:fine)").matches){
+  wheel.addEventListener("pointerover", e => { if (S.t < 0.5 && e.target.closest(".card")) S.vel = 0; });
+}
+
+if (RM.matches) S.vel = 0;
+
+
+
+/* ------------------------------------------------------------------
+   La bitácora es una libreta.
+   Se entra por la lámina de la sección: esa lámina crece hasta ser la
+   libreta cerrada, y la libreta se abre sola. La portada no es una pieza
+   aparte, es la primera hoja del taco: abrir es pasar esa hoja, con lo
+   cual hay un solo gesto —pasar una hoja— y no dos animaciones distintas.
+   El contenido todavía no está: por ahora son hojas de papel.
+------------------------------------------------------------------ */
+/* El número de hojas ya no es fijo: sale del texto. La bitácora se pagina
+   y la libreta se arma con las hojas que hagan falta. */
+const HOJAS_MINIMO = 3;
+
+const libreta   = document.getElementById("libreta");
+const vuelo     = document.getElementById("vuelo");   /* lo que viaja desde la lámina */
+const libro     = document.getElementById("libro");   /* lo que gira sobre su eje */
+const contHojas = document.getElementById("hojas");
+const zonaIzq   = document.getElementById("zonaIzq");
+const zonaDer   = document.getElementById("zonaDer");
+const volverBtn = document.getElementById("volverLibreta");
+const hojaActual= document.getElementById("hojaActual");
+const escena    = document.querySelector(".escena3d");
+
+let libretaAbierta = false, scrollGuardado = 0;
+/* actual = cuántas hojas quedaron a la izquierda. 0 = libreta cerrada */
+const L = { actual:0, abanico:0, hojas:[] };
+
+function construirHojas(n){
+  n = Math.max(HOJAS_MINIMO, n);
+  while (L.hojas.length > n) contHojas.removeChild(L.hojas.pop());
+  while (L.hojas.length < n){
+    const i = L.hojas.length;
+    const h = document.createElement("div");
+    h.className = "hoja";
+    h.innerHTML = `<div class="cara recto papel"><div class="pagina"></div></div>` +
+                  `<div class="cara verso papel"><div class="pagina"></div></div>`;
+    /* cada hoja desplaza su propia textura: dos hojas nunca se arrugan igual */
+    const dx = (i * 137) % 620, dy = (i * 311) % 620;
+    h.querySelector(".recto").style.backgroundPosition = `${dx}px ${dy}px, ${dx/2}px ${dy/3}px`;
+    h.querySelector(".verso").style.backgroundPosition = `${dy}px ${dx}px, ${dy/3}px ${dx/2}px`;
+    contHojas.appendChild(h);
+    L.hojas.push(h);
+  }
+  L.hojas.forEach((h, i) => h.classList.toggle("tapa", i === 0));
+  document.getElementById("hojaTotal").textContent = L.hojas.length;
+}
+
+/* dónde queda cada hoja: las pasadas a la izquierda, el resto a la derecha,
+   y las de más adentro un poco menos abiertas, que es lo que da el taco */
+/* La forma del abanico. Los números no están estimados: salieron de medir
+   el video de referencia pixel a pixel y de ajustar este render contra esas
+   medidas. El patrón, en proporciones del alto de la página central:
+     ancho total 2.071 · pliego 1.048 · página 0.524 de ancho por alto ·
+     cada lado del abanico una página entera · hoja del extremo al 0.70 ·
+     lomo del pliego al 0.923 del borde exterior (la V).
+   Este render da 2.033 / 1.047 / 0.524 / 0.95 y 0.93 / 0.698 / 0.922, y los
+   cantos del abanico caen en 0.168 0.340 0.539 0.746 0.950 contra los
+   0.108 0.375 0.517 0.778 0.898 medidos en el video. Si se toca la
+   perspectiva de .escena-libro hay que rehacer este ajuste: la proyección
+   cambia y con ella todas estas proporciones.
+   El 0.70 del extremo es escala, no perspectiva: con perspectiva sola no
+   se llega ni cerca.
+   base = la V del pliego · max = giro de la hoja del fondo · hondo = cuántas
+   hojas se ven por lado · curva = cómo se reparten (mayor que 1 arranca
+   cerrado, que es lo que hace la referencia) · x = cuánto se aparta del
+   lomo, en anchos de página · esc = cuánto se achica la del fondo */
+const ABANICO = { base:25, max:58, hondo:7, curva:1.15, x:2.00, esc:0.38, z:120, grosor:1.7 };
+
+function pintarHojas(animar){
+  const ancho = contHojas.offsetWidth || 300;
+  for (let i = 0; i < L.hojas.length; i++){
+    /* ninguna hoja se mueve exactamente como la de al lado: cada una tarda
+       un poco distinto y está apoyada un poco torcida. Un taco perfecto
+       parece impreso; éste parece manipulado */
+    const desnivel = (((i * 37) % 7) - 3) * 0.3;
+    const el     = L.hojas[i];
+    const pasada = i < L.actual;
+    const prof   = pasada ? (L.actual - 1 - i) : (i - L.actual);
+    /* c va de 0 en la hoja de encima a 1 en la última que se ve. La curva
+       manda: con exponente mayor que 1 las primeras hojas quedan pegadas al
+       pliego y el abanico se abre recién hacia afuera, que es como abre el
+       de la referencia. Lo que va más al fondo se apila contra el borde */
+    const c   = Math.pow(Math.min(prof, ABANICO.hondo) / ABANICO.hondo, ABANICO.curva);
+    const abr = L.abanico;
+    const ang = (ABANICO.base + (ABANICO.max - ABANICO.base) * c) * abr;
+    const x   = ABANICO.x * ancho * c * abr;
+    const z   = ABANICO.z * c * abr + prof * ABANICO.grosor;   /* el taco tiene grosor aun cerrado */
+    const lado = pasada ? -1 : 1;         /* a la izquierda las pasadas, a la derecha el resto */
+    const esc  = 1 - ABANICO.esc * c * abr;    /* la del fondo, más chica */
+    el.style.setProperty("--taco", (c * 0.075).toFixed(3));
+    el.style.transitionDelay    = (animar && !RM.matches) ? Math.min(prof, 9) * 34 + "ms" : "0ms";
+    el.style.transitionDuration = RM.matches ? "0ms" : Math.round(940 * (0.92 + (i % 5) * 0.04)) + "ms";
+    /* El orden importa. El corrimiento del abanico va ANTES del giro, es
+       decir en el marco del libro y no en el de la hoja: si fuera al revés,
+       una hoja puesta de canto correría hacia el fondo en vez de hacia
+       afuera y el abanico se cerraría solo. Se lee de derecha a izquierda:
+       la hoja se achica, gira sobre el lomo, se hunde y recién entonces se
+       aparta hacia su lado. */
+    el.style.transform =
+      `translateX(${(lado * x).toFixed(2)}px) ` +
+      `translateY(${(c * abr * 4).toFixed(2)}px) ` +
+      `translateZ(${(-z).toFixed(2)}px) ` +
+      `rotateY(${((pasada ? -180 : 0) - lado * ang).toFixed(2)}deg) ` +
+      `rotateX(${(c * abr * 2.2).toFixed(2)}deg) ` +
+      `rotateZ(${desnivel.toFixed(2)}deg) ` +
+      `scale(${esc.toFixed(4)})`;
+  }
+}
+
+/* Hasta dónde se puede llegar. Dos topes a la vez: la última hoja hace de
+   contratapa y no se pasa —si se pasara, el lado derecho del pliego
+   quedaría sin papel—, y tampoco tiene sentido llegar a un pliego donde ya
+   no queda texto: el último útil es aquel cuya página izquierda todavía
+   existe. */
+const ultimaHoja = () => Math.max(1, Math.min(L.hojas.length - 1,
+                                              Math.floor(paginasActuales.length / 2)));
+
+function marcarHoja(){
+  const n = Math.max(1, L.actual);
+  const texto = String(n).padStart(2, "0");
+  if (hojaActual.textContent !== texto && !RM.matches){
+    hojaActual.classList.remove("late");
+    void hojaActual.offsetWidth;          /* para que la animación vuelva a correr */
+    hojaActual.classList.add("late");
+  }
+  hojaActual.textContent = texto;
+  zonaIzq.disabled = L.actual <= 1;
+  zonaDer.disabled = L.actual >= ultimaHoja();
+}
+
+function irAHoja(n){
+  n = acotar(n, 1, ultimaHoja());
+  if (n === L.actual) return;
+  L.actual = n;
+  pintarHojas(true);
+  marcarHoja();
+  empujon();
+}
+function pasarHoja(d){
+  const n = acotar(L.actual + d, 1, ultimaHoja());
+  if (n === L.actual) return;
+  L.actual = n;
+  pintarHojas(true);
+  marcarHoja();
+  empujon();
+  if (leyendo) pintarLectura();
+}
+zonaIzq.addEventListener("click", () => pasarHoja(-1));
+zonaDer.addEventListener("click", () => pasarHoja(1));
+
+/* El giro de apertura. Tres poses: la tapa de frente, el canto —donde se
+   ve el grosor del taco— y el pliego abierto. Se anima a mano y no con una
+   transición porque el camino importa tanto como el destino: si va directo
+   de una pose a la otra, el canto no se ve y se pierde el papel. */
+const POSE_CERRADA = "rotateY(5deg) rotateX(2deg) scale(1) translateX(0px)";
+const POSE_ABIERTA = "rotateY(0deg) rotateX(2deg)";
+
+/* El camino de la apertura, calcado del video. Ahí la libreta no crece y
+   ya: se pone de canto —y en ese momento es cuando más grande se ve—,
+   después se encoge cerca de un diez por ciento mientras las hojas se
+   abren, se pasa un poco de la posición final y recién entonces se
+   acomoda. Ese encogerse y volver es el peso del objeto; sin él la
+   apertura parece una diapositiva que cambia. */
+const APERTURA = [
+  { t:"rotateY(6deg) rotateX(2deg) scale(1) translateX(0px)",        o:0    },
+  { t:"rotateY(88deg) rotateX(3deg) scale(1.07) translateX(6px)",    o:0.34 },
+  { t:"rotateY(44deg) rotateX(3deg) scale(0.92) translateX(13px)",   o:0.58 },
+  { t:"rotateY(-9deg) rotateX(2deg) scale(0.99) translateX(4px)",    o:0.80 },
+  { t:"rotateY(0deg) rotateX(2deg) scale(1) translateX(0px)",        o:1    }
+];
+
+function girarLibro(abriendo){
+  if (L.anim){ L.anim.cancel(); L.anim = null; }
+  if (RM.matches || !libro.animate) return;
+  /* cerrar es el mismo camino andado al revés: se invierten las poses y
+     también los tiempos, para que el rebote quede del lado que corresponde */
+  const cuadros = abriendo
+    ? APERTURA.map(c => ({ transform:c.t, offset:c.o }))
+    : APERTURA.slice().reverse().map(c => ({ transform:c.t, offset:+(1 - c.o).toFixed(3) }));
+  L.anim = libro.animate(cuadros, {
+    duration: abriendo ? 1280 : 880,
+    easing: "cubic-bezier(0.32,0.72,0,1)",
+    fill: "forwards"
+  });
+}
+
+/* Al caer una hoja el libro acusa el golpe: se hunde un punto y vuelve, y
+   la sombra se cierra con él. Es un gesto de nada —catorce milésimas de
+   escala— pero es lo que separa un objeto de una lámina que cambia. */
+const sombra = document.querySelector(".libreta .sombra");
+function empujon(){
+  if (RM.matches || !libro.animate || (L.anim && L.anim.playState === "running")) return;
+  const t = { duration:560, easing:"cubic-bezier(0.34,1.3,0.5,1)" };
+  libro.animate([
+    { transform:POSE_ABIERTA + " scale(1)" },
+    { transform:POSE_ABIERTA + " scale(0.986)", offset:0.28 },
+    { transform:POSE_ABIERTA + " scale(1)" }
+  ], t);
+  if (sombra) sombra.animate([
+    { transform:"scaleX(1)",    opacity:1 },
+    { transform:"scaleX(0.93)", opacity:0.78, offset:0.28 },
+    { transform:"scaleX(1)",    opacity:1 }
+  ], t);
+}
+
+/* ==================================================================
+   BITÁCORA · el motor
+   El texto vive en bitacora-contenido.js. Acá se decide cómo se ve.
+
+   Tres formatos, para que se puedan comparar y elegir:
+     diario  el texto íntegro, corriendo de página en página, como un
+             cuaderno escrito a mano. Es el que da el volumen real: la
+             semana 1 sola ocupa una docena de páginas, así que las 16
+             semanas caen dentro de las 60-80 que buscabas.
+     fichas  una página por día. Fecha, lugar, qué pasó, qué se produjo
+             y qué se aprendió. Se lee de un vistazo y es lo que mejor
+             resiste ser hojeado.
+     semana  un pliego por semana: a la izquierda la síntesis y los
+             productos, a la derecha el mapa de actores y el índice de
+             los días. Es el nivel de resumen desde el cual entrar.
+
+   Todo se compone en una página de tamaño fijo (300 × 522) y después se
+   escala a la hoja real. Así la paginación no cambia con la pantalla:
+   una página es siempre la misma página, se vea grande o chica.
+================================================================== */
+/* ==================================================================
+   BITÁCORA · el motor
+   El texto vive en bitacora-contenido.js. Acá se decide cómo se ve.
+
+   Un solo formato: diario. El texto íntegro, corriendo de página en
+   página, cortado donde de verdad se acaba el papel —cada párrafo se mide
+   contra una página de mentira, nunca se estima—. Entre medio se
+   intercalan páginas dibujadas: la portadilla de la semana con su sello,
+   el mapa de quién es quién, y el recorrido de las jornadas. No son
+   adorno: son las dos cosas que un texto corrido no sabe mostrar, que son
+   con quién se trabaja y en qué orden pasaron las cosas.
+
+   Todo se compone en una página de tamaño fijo (300 × 522) y después se
+   escala a la hoja real. Así la paginación no cambia con la pantalla: una
+   página es siempre la misma página, se vea grande o chica.
+================================================================== */
+const PG_ANCHO = 300, PG_ALTO = 522;
+
+/* la regla: una página de mentira, fuera de pantalla, donde se mide
+   cuánto texto cabe de verdad antes de cortar */
+const regla = document.createElement("div");
+regla.className = "pagina regla";
+document.body.appendChild(regla);
+
+const esc = t => String(t == null ? "" : t)
+  .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const dosDigitos = n => String(n).padStart(2, "0");
+
+function marco(cab, cuerpo, folio, clase){
+  return `<div class="pg${clase ? " " + clase : ""}">${cab}` +
+         `<div class="pg-cuerpo">${cuerpo}</div>` +
+         `<div class="pg-folio">${folio ? esc(folio) : ""}</div></div>`;
+}
+/* La cornisa de arriba sólo dice dónde estás. En la primera página del día
+   nombra la semana, porque la fecha y el título van justo debajo en grande
+   y repetirlos sería ruido; en las que siguen retoma fecha y título, que es
+   cuando hacen falta para no perderse. */
+function cabDia(d, sem, cont){
+  return `<div class="pg-cab">` + (cont
+    ? `<span class="pg-fecha">${esc(d.fecha)}</span>` +
+      `<span class="pg-tit">${esc(d.titulo)} <i>cont.</i></span>`
+    : `<span class="pg-tit">Semana ${dosDigitos(sem.n)}</span>`) + `</div>`;
+}
+
+/* ------------------------------------------------------------------
+   Paginar el diario
+------------------------------------------------------------------ */
+/* las semanas que le tocan a un momento */
+function semanasDe(m){
+  const cuales = (m && m.semanas) || [];
+  return BITACORA.semanas.filter(x => cuales.includes(x.n));
+}
+function paginasDeMomento(m){ return paginar(m); }
+
+function paginar(momento){
+  const paginas = [];
+  for (const sem of semanasDe(momento || momentoAbierto)){
+
+    /* portadilla de la semana: sólo tipografía */
+    paginas.push(marco("",
+      `<p class="pg-supra">Semana ${dosDigitos(sem.n)}</p>` +
+      `<h3 class="pg-portadilla">${esc(sem.titulo)}</h3>` +
+      `<p class="pg-bajada">${esc(sem.bajada)}</p>` +
+      `<p class="pg-fechas">${esc(sem.desde)} — ${esc(sem.hasta)}</p>`, "", "pg-tapa"));
+
+    /* el texto de cada jornada, corriendo. La primera página de cada día
+       lleva el título grande; las que siguen sólo la cornisa, para que se
+       sepa dónde se está sin repetir el titular */
+    for (const d of sem.dias){
+      let resto = d.parrafos.slice(), primera = true;
+      while (resto.length){
+        const cab = cabDia(d, sem, !primera);
+        const portada = primera
+          ? `<p class="pg-supra">${esc(d.fecha)}</p>` +
+            `<h4 class="pg-titulo">${esc(d.titulo)}</h4>` +
+            `<p class="pg-lugar">${esc(d.lugar)}</p>`
+          : "";
+        regla.innerHTML = marco(cab, portada, "00");
+        const cuerpo = regla.querySelector(".pg-cuerpo");
+        const caben = [];
+        while (resto.length){
+          cuerpo.insertAdjacentHTML("beforeend", `<p>${esc(resto[0])}</p>`);
+          if (cuerpo.scrollHeight > cuerpo.clientHeight && caben.length){
+            cuerpo.lastElementChild.remove();
+            break;
+          }
+          caben.push(resto.shift());
+        }
+        paginas.push(marco(cab, portada + caben.map(t => `<p>${esc(t)}</p>`).join(""),
+                           paginas.length + 1));
+        primera = false;
+      }
+    }
+  }
+  return paginas;
+}
+
+/* ------------------------------------------------------------------
+   Armar la libreta
+------------------------------------------------------------------ */
+let paginasActuales = [];
+function componer(conservarHoja){
+  const antes = conservarHoja ? L.actual : 1;
+  paginasActuales = paginar(momentoAbierto);
+  /* una hoja de más: es la contratapa, y garantiza que el lado derecho
+     nunca se quede sin papel */
+  construirHojas(Math.ceil(paginasActuales.length / 2) + 1);
+  L.hojas.forEach((h, i) => {
+    h.querySelector(".recto .pagina").innerHTML = paginasActuales[i * 2]     || "";
+    h.querySelector(".verso .pagina").innerHTML = paginasActuales[i * 2 + 1] || "";
+  });
+  escalarPaginas();
+  L.actual = acotar(antes, 1, ultimaHoja());
+  pintarHojas(false);
+  marcarHoja();
+}
+
+/* la página se compone a tamaño fijo y se escala a la hoja: así una
+   página es siempre la misma página, se vea grande o chica */
+function escalarPaginas(){
+  const ancho = contHojas.offsetWidth || PG_ANCHO;
+  contHojas.style.setProperty("--pg-esc", (ancho / PG_ANCHO).toFixed(4));
+}
+
+/* ------------------------------------------------------------------
+   Modo lectura. La libreta sirve para recorrer y para ver el volumen del
+   trabajo, pero a tamaño de hoja la tipografía queda en ocho píxeles: hay
+   que poder entrar a leer. Acá se muestran las dos páginas del pliego
+   abierto sin papel ni perspectiva, con el cuerpo subido a tamaño de
+   lectura —no escalado, compuesto de nuevo— para que quede nítido.
+------------------------------------------------------------------ */
+const lectura        = document.getElementById("lectura");
+const lecturaPliego  = document.getElementById("lecturaPliego");
+const lecturaFolio   = document.getElementById("lecturaFolio");
+const lecturaAtras   = document.getElementById("lecturaAtras");
+const lecturaAdelante= document.getElementById("lecturaAdelante");
+let leyendo = false;
+
+function pintarLectura(){
+  /* el pliego abierto son el verso de la hoja pasada y el recto de la que sigue */
+  const izq = paginasActuales[(L.actual - 1) * 2 + 1] || "";
+  const der = paginasActuales[L.actual * 2] || "";
+  lecturaPliego.innerHTML =
+    (izq || `<div class="pg pg-vacia"></div>`) +
+    (der || `<div class="pg pg-vacia"></div>`);
+  const a = (L.actual - 1) * 2 + 2, b = (L.actual - 1) * 2 + 3;
+  lecturaFolio.textContent = `Páginas ${a}–${b} de ${paginasActuales.length}`;
+  lecturaAtras.disabled    = L.actual <= 1;
+  lecturaAdelante.disabled = L.actual >= ultimaHoja();
+}
+function abrirLectura(){
+  if (leyendo || !libretaAbierta) return;
+  leyendo = true;
+  lectura.hidden = false;
+  lectura.setAttribute("aria-hidden", "false");
+  pintarLectura();
+}
+function cerrarLectura(){
+  if (!leyendo) return;
+  leyendo = false;
+  lectura.hidden = true;
+  lectura.setAttribute("aria-hidden", "true");
+}
+document.getElementById("leer").addEventListener("click", abrirLectura);
+document.getElementById("cerrarLectura").addEventListener("click", cerrarLectura);
+lecturaAtras.addEventListener("click",    () => { pasarHoja(-1); pintarLectura(); });
+lecturaAdelante.addEventListener("click", () => { pasarHoja(1);  pintarLectura(); });
+
+/* ------------------------------------------------------------------
+   La repisa de momentos.
+   Al entrar a la Bitácora no se abre un cuaderno: se ve la repisa. Un
+   cuaderno por momento de la práctica, el que ya ocurrió abierto y los
+   que faltan cerrados con candado. Mostrar lo que todavía no está
+   también es contar el proceso —y evita que la bitácora parezca terminada
+   cuando recién va empezando.
+------------------------------------------------------------------ */
+const estante   = document.getElementById("estante");
+const listaMom  = document.getElementById("momentos");
+const libretaTitulo = document.getElementById("libretaTitulo");
+const momentoRot    = document.getElementById("momentoRot");
+const cuentaHojas   = document.getElementById("cuentaHojas");
+let momentoAbierto = null;
+
+const CANDADO = `<svg class="candado" viewBox="0 0 16 16" fill="none" stroke="currentColor" ` +
+  `stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
+  `<rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>`;
+
+function pintarEstante(){
+  listaMom.textContent = "";
+  BITACORA.momentos.forEach((m, i) => {
+    const li = document.createElement("li");
+    li.style.setProperty("--d", (i * 90) + "ms");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "momento";
+    b.dataset.estado = m.estado;
+    b.dataset.n = m.n;
+    const paginas = m.estado === "abierto" ? paginasDeMomento(m).length : 0;
+    b.innerHTML =
+      `<span class="tapa-libro"></span><span class="canto"></span>` +
+      (m.estado === "abierto" ? "" : CANDADO) +
+      `<span class="rot"><span class="n">Momento ${dosDigitos(m.n)}</span>` +
+      `<span class="t">${esc(m.titulo)}</span></span>` +
+      `<span class="pie">${m.estado === "abierto"
+        ? paginas + " páginas"
+        : esc(m.cuando || "Todavía no")}</span>`;
+    b.setAttribute("aria-label",
+      `Momento ${m.n}: ${m.titulo}. ${m.estado === "abierto" ? "Abrir" : "Todavía no disponible"}`);
+    if (m.estado === "abierto") b.addEventListener("click", () => abrirMomento(m, b));
+    else b.setAttribute("aria-disabled", "true");
+    li.appendChild(b);
+    listaMom.appendChild(li);
+  });
+  const nota = document.createElement("p");
+  nota.className = "estante-nota";
+  nota.textContent = "La bitácora se organiza por momentos de la práctica";
+  estante.appendChild(nota);
+}
+
+/* ------------------------------------------------------------------
+   Entrar a un momento: el cuaderno de la repisa crece hasta el centro y
+   se abre. Es el mismo viaje que traía la lámina de la rueda, sólo que
+   ahora arranca desde el cuaderno que se eligió.
+------------------------------------------------------------------ */
+function abrirMomento(m, boton){
+  if (momentoAbierto) return;
+  momentoAbierto = m;
+  const desde = boton.getBoundingClientRect();
+
+  libretaTitulo.textContent = m.titulo;
+  momentoRot.textContent = `Momento ${dosDigitos(m.n)} · `;
+  cuentaHojas.hidden = false;
+
+  componer(false);
+  libreta.classList.add("en-libro");
+  escalarPaginas();
+  L.actual = 0; L.abanico = 0;
+  pintarHojas(false);
+  marcarHoja();
+
+  actualizarVolver();
+  volarLibro(desde);
+  if (L.anim){ L.anim.cancel(); L.anim = null; }
+  libro.style.transform = RM.matches ? "" : POSE_CERRADA;
+  clearTimeout(L.tOpen);
+  L.tOpen = setTimeout(() => {
+    libreta.classList.add("abierta");
+    L.abanico = 1; L.actual = 1;
+    pintarHojas(true);
+    marcarHoja();
+    girarLibro(true);
+  }, RM.matches ? 0 : 680);
+}
+
+/* volver del cuaderno a la repisa */
+function cerrarMomento(){
+  if (!momentoAbierto) return;
+  const n = momentoAbierto.n;
+  momentoAbierto = null;
+  actualizarVolver();
+  cerrarLectura();
+  L.actual = 0; L.abanico = 0;
+  pintarHojas(true);
+  girarLibro(false);
+  const boton = listaMom.querySelector(`.momento[data-n="${n}"]`);
+  if (boton && !RM.matches) volarLibro(boton.getBoundingClientRect(), 760, 180);
+  clearTimeout(L.tCierreMom);
+  L.tCierreMom = setTimeout(() => {
+    libreta.classList.remove("en-libro");
+    libretaTitulo.textContent = "Bitácora";
+    momentoRot.textContent = "";
+    cuentaHojas.hidden = true;
+    vuelo.style.transition = "none";
+    vuelo.style.transform  = "none";
+    if (L.anim){ L.anim.cancel(); L.anim = null; }
+    libro.style.transform = "";
+  }, RM.matches ? 0 : 820);
+}
+
+/* el vuelo: el libro parte del rectángulo que se le pase y llega a su sitio,
+   o al revés si se le da un retardo de salida */
+function volarLibro(desde, dur, retardo){
+  const caja = vuelo.getBoundingClientRect();
+  if (!caja.width) return;
+  const W = caja.width / 2, H = caja.height;
+  const cx = caja.left + caja.width * 0.75, cy = caja.top + caja.height / 2;
+  const t = `translate(${(desde.left + desde.width/2 - cx).toFixed(1)}px, ` +
+            `${(desde.top + desde.height/2 - cy).toFixed(1)}px) ` +
+            `scale(${(desde.width / W).toFixed(4)}, ${(desde.height / H).toFixed(4)})`;
+  if (retardo === undefined){
+    vuelo.style.transition = "none";
+    vuelo.style.transform  = t;
+    void vuelo.offsetWidth;
+    vuelo.style.transition = RM.matches ? "none" : "transform 880ms cubic-bezier(0.34,1.10,0.38,1)";
+    vuelo.style.transform  = "none";
+  } else {
+    vuelo.style.transition = `transform ${dur}ms var(--ease-drawer) ${retardo}ms`;
+    vuelo.style.transform  = t;
+  }
+}
+
+function abrirLibreta(){
+  if (libretaAbierta) return;
+  libretaAbierta = true;
+  scrollGuardado = scrollY;
+  document.documentElement.style.overflow = "hidden";
+
+  libreta.hidden = false;
+  libreta.setAttribute("aria-hidden", "false");
+  libreta.classList.remove("abierta", "en-libro");
+  libretaTitulo.textContent = "Bitácora";
+  momentoRot.textContent = "";
+  cuentaHojas.hidden = true;
+  if (!listaMom.children.length) pintarEstante();
+  actualizarVolver();
+
+  /* la rueda se va hacia adentro, como si la cámara entrara en la lámina */
+  escena.style.transition = "transform 660ms var(--ease-drawer), opacity 440ms ease";
+  escena.style.transform  = "scale(1.22)";
+  escena.style.opacity    = "0";
+
+  libreta.classList.add("visible");
+  void listaMom.offsetWidth;   /* el reflujo fija el punto de partida sin depender
+                                  de un cuadro de animación, que en una pestaña
+                                  en segundo plano puede no llegar nunca */
+  libreta.classList.add("abierta");
+  libreta.focus({ preventScroll:true });
+}
+
+function cerrarLibreta(){
+  if (!libretaAbierta) return;
+  cerrarLectura();
+  libretaAbierta = false;
+  clearTimeout(L.tOpen);
+
+  /* si había un cuaderno abierto, se cierra con la bitácora */
+  if (momentoAbierto){ momentoAbierto = null; L.actual = 0; L.abanico = 0; pintarHojas(false); }
+  libreta.classList.remove("abierta", "en-libro", "visible");
+
+  escena.style.transition = "transform 760ms var(--ease-drawer), opacity 520ms ease 120ms";
+  escena.style.transform  = "scale(1)";
+  escena.style.opacity    = "1";
+
+  document.documentElement.style.overflow = "";
+  window.scrollTo(0, scrollGuardado);
+
+  clearTimeout(L.tClose);
+  L.tClose = setTimeout(() => {
+    libreta.hidden = true;
+    libreta.setAttribute("aria-hidden", "true");
+    vuelo.style.transition = "none";
+    vuelo.style.transform  = "none";
+    if (L.anim){ L.anim.cancel(); L.anim = null; }
+    libro.style.transform = "";
+  }, RM.matches ? 0 : 900);
+}
+/* el botón de volver es de un solo paso: del cuaderno a la repisa, y de la
+   repisa a las secciones. Nunca salta los dos de una */
+volverBtn.addEventListener("click", () => momentoAbierto ? cerrarMomento() : cerrarLibreta());
+function actualizarVolver(){
+  volverBtn.lastChild.textContent = momentoAbierto ? " Volver a los momentos" : " Volver a las secciones";
+}
+
+/* Teclado: pasar hojas sin tocar el ratón. Van las flechas en los dos ejes
+   —abajo y derecha avanzan, arriba e izquierda retroceden—, la barra
+   espaciadora, avanzar/retroceder página, e inicio y fin para los extremos.
+   Ojo con el foco: si el botón de volver se queda enfocado, la barra
+   espaciadora lo activa y cierra la libreta en vez de pasar la hoja. */
+const AVANZA  = ["ArrowRight","ArrowDown","PageDown"," ","Spacebar"];
+const RETROCEDE = ["ArrowLeft","ArrowUp","PageUp"];
+addEventListener("keydown", e => {
+  if (!libretaAbierta || e.metaKey || e.ctrlKey || e.altKey) return;
+  /* Escape deshace un paso por vez: lectura, cuaderno, bitácora */
+  if (e.key === "Escape"){
+    e.preventDefault();
+    if (leyendo) cerrarLectura();
+    else if (momentoAbierto) cerrarMomento();
+    else cerrarLibreta();
+    return;
+  }
+  if (!momentoAbierto) return;          /* en la repisa no hay hojas que pasar */
+  if (e.key === "Enter"){ e.preventDefault(); leyendo ? cerrarLectura() : abrirLectura(); }
+  else if (AVANZA.includes(e.key)){ e.preventDefault(); pasarHoja(1); }
+  else if (RETROCEDE.includes(e.key)){ e.preventDefault(); pasarHoja(-1); }
+  else if (e.key === "Home"){ e.preventDefault(); irAHoja(1); }
+  else if (e.key === "End"){ e.preventDefault(); irAHoja(ultimaHoja()); }
+});
+
+addEventListener("resize", () => { escalarPaginas(); if (libretaAbierta) pintarHojas(false); });
+
+/* ------------------------------------------------------------------
+   La rueda del mouse no se toca.
+   Antes había acá un manejador que cancelaba el scroll dentro del prisma y
+   lo convertía en saltos de sección: un gesto, una sección. Eso rompía lo
+   único que importa —que la página responda a lo que hace la mano— porque
+   el movimiento se disparaba solo y ya no había forma de acompañarlo, ni
+   de detenerlo a mitad de camino, ni de devolverse un poco. El scroll
+   nativo mueve el prisma y punto; lo que sigue abajo sólo lo suaviza.
+------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------
+   Teclado: una tecla, una sección
+------------------------------------------------------------------ */
+const SIGUIENTE = ["ArrowRight","ArrowDown","PageDown"," "];
+const ANTERIOR  = ["ArrowLeft","ArrowUp","PageUp"];
+addEventListener("keydown", e => {
+  if (salaEnPantalla() || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (S.t <= 0.5 && e.key !== "ArrowDown" && e.key !== " ") return;
+
+  if (SIGUIENTE.includes(e.key)){ e.preventDefault(); irASeccion(S.sec + 1, true); }
+  else if (ANTERIOR.includes(e.key)){ e.preventDefault(); irASeccion(S.sec - 1, true); }
+  else if (e.key === "Home"){ e.preventDefault(); window.scrollTo({top:0, behavior:"smooth"}); }
+  else if (e.key === "End"){ e.preventDefault(); irASeccion(SECS - 1, true); }
+});
+
+/* ------------------------------------------------------------------
+   Sala 01 · Antecedentes y presentación de la organización.
+   Misma puerta que la libreta: la lámina de la sección se abre y la
+   cámara entra. Acá adentro no hay objeto que manipular, hay papel
+   que leer, así que la sala scrollea y las tres pestañas cambian el
+   pliego sin mover la cabecera.
+------------------------------------------------------------------ */
+const sala        = document.getElementById("antecedentes");
+const salaAcuerdo = document.getElementById("acuerdo");
+const salaSintesis = document.getElementById("sintesis");
+const laminas     = [...document.querySelectorAll("#abanico .lamina")];
+const apartados   = laminas.map(l => document.getElementById(l.getAttribute("aria-controls")));
+const abanico     = document.getElementById("abanico");
+const barraMin    = document.getElementById("barraMin");
+const pestanasMin = [...barraMin.querySelectorAll(".pestana")];
+/* la sala que está en pantalla, o null. Las dos se abren y se cierran igual */
+let salaViva = null, scrollSala = 0, tCerrarSala = 0;
+
+/* una sola puerta para todas las salas */
+function abrirSala(sec){
+  const cual = CON_SALA[sec];
+  if (cual === "libreta") abrirLibreta();
+  else if (cual === "antecedentes") abrirSalaEl(sala);
+  else if (cual === "acuerdo") abrirSalaEl(salaAcuerdo);
+  else if (cual === "sintesis") abrirSalaEl(salaSintesis);
+}
+function salaEnPantalla(){ return libretaAbierta || salaViva !== null; }
+
+function abrirSalaEl(el){
+  if (salaViva) return;
+  salaViva = el;
+  scrollSala = scrollY;
+  document.documentElement.style.overflow = "hidden";
+
+  el.hidden = false;
+  el.setAttribute("aria-hidden", "false");
+  el.classList.remove("abierta", "con-barra");
+  el.scrollTop = 0;
+
+  /* la rueda se va hacia adentro: es la misma entrada de la bitácora */
+  escena.style.transition = "transform 660ms var(--ease-drawer), opacity 440ms ease";
+  escena.style.transform  = "scale(1.22)";
+  escena.style.opacity    = "0";
+
+  el.classList.add("visible");
+  void el.offsetWidth;
+  el.classList.add("abierta");
+  el.focus({ preventScroll:true });
+  clearTimeout(tCerrarSala);
+  if (el === salaAcuerdo){ ajustarHoja(); requestAnimationFrame(ajustarHoja); }
+  if (el === salaSintesis) reiniciarSintesis();
+}
+
+function cerrarSalaEl(){
+  if (!salaViva) return;
+  const el = salaViva;
+  salaViva = null;
+  el.classList.remove("abierta", "visible");
+
+  escena.style.transition = "transform 760ms var(--ease-drawer), opacity 520ms ease 120ms";
+  escena.style.transform  = "scale(1)";
+  escena.style.opacity    = "1";
+
+  document.documentElement.style.overflow = "";
+  window.scrollTo(0, scrollSala);
+
+  clearTimeout(tCerrarSala);
+  tCerrarSala = setTimeout(() => {
+    el.hidden = true;
+    el.setAttribute("aria-hidden", "true");
+  }, RM.matches ? 0 : 620);
+}
+/* alias: la sala de antecedentes se sigue nombrando por su nombre */
+const abrirAntecedentes = () => abrirSalaEl(sala);
+const cerrarAntecedentes = cerrarSalaEl;
+document.getElementById("volverSala").addEventListener("click", cerrarSalaEl);
+document.getElementById("volverAcuerdo").addEventListener("click", cerrarSalaEl);
+document.getElementById("volverSintesis").addEventListener("click", cerrarSalaEl);
+
+/* --- las pestañas --- */
+/* mover: 0 = no tocar el scroll · 1 = ir al inicio del pliego · 2 = subir del todo */
+function verApartado(i, mover){
+  laminas.forEach((l, j) => {
+    const activo = i === j;
+    l.setAttribute("aria-selected", activo ? "true" : "false");
+    apartados[j].hidden = !activo;
+  });
+  pestanasMin.forEach((p, j) => p.setAttribute("aria-current", i === j ? "true" : "false"));
+  /* el pliego nuevo se reanima: el retardo escalonado vuelve a correr */
+  const ap = apartados[i];
+  [...ap.children].forEach(el => { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; });
+  if (!mover) return;
+  const suave = RM.matches ? "auto" : "smooth";
+  /* desde el abanico se baja al pliego; desde la barra, al mismo sitio */
+  sala.scrollTo({ top: mover === 2 ? 0 : Math.max(0, ap.offsetTop - 78), behavior:suave });
+}
+laminas.forEach((l, i) => {
+  l.addEventListener("click", () => verApartado(i, 1));
+  l.addEventListener("keydown", e => {
+    const paso = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!paso) return;
+    e.preventDefault();
+    const j = (i + paso + laminas.length) % laminas.length;
+    laminas[j].focus();
+    verApartado(j, 0);
+  });
+});
+pestanasMin.forEach((p, i) => p.addEventListener("click", () => verApartado(i, 1)));
+pestanasMin[0].setAttribute("aria-current", "true");
+
+/* la barra aparece cuando el abanico ya quedó arriba */
+sala.addEventListener("scroll", () => {
+  const pasado = sala.scrollTop > abanico.offsetTop + abanico.offsetHeight - 46;
+  barraMin.classList.toggle("viva", pasado);
+  sala.classList.toggle("con-barra", pasado);
+  barraMin.setAttribute("aria-hidden", pasado ? "false" : "true");
+}, { passive:true });
+
+/* Escape cierra la sala, como en la bitácora */
+addEventListener("keydown", e => {
+  if (!salaViva || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "Escape"){ e.preventDefault(); cerrarSalaEl(); }
+});
+
+/* ------------------------------------------------------------------
+   Sala 02 · el acuerdo de trabajo, en dos versiones.
+   A es el expediente —el documento transcrito, subrayado y anotado—;
+   B es el archivo original tal como se firmó.
+------------------------------------------------------------------ */
+/* ------------------------------------------------------------------
+   El visor de la lámina. La hoja mide 900 x 1640 y no cambia nunca:
+   lo que cambia es la cámara. translate + scale sobre el centro, así
+   acercarse sobre un punto es aritmética y no una corrección a ojo.
+------------------------------------------------------------------ */
+const visor = document.getElementById("visor");
+const cartel  = document.getElementById("cartel");
+const zCifra = document.getElementById("zCifra");
+const HOJA_W = 900, HOJA_H = 2080;
+const V = { z:1, x:0, y:0 };
+/* si la lámina está encuadrada, un cambio de tamaño la vuelve a encuadrar;
+   si el lector ya la movió, no se le toca */
+let encuadrada = true;
+
+function pintarVisor(){
+  cartel.style.transform = `translate(${V.x.toFixed(1)}px, ${V.y.toFixed(1)}px) scale(${V.z.toFixed(4)})`;
+  zCifra.textContent = Math.round(V.z * 100) + "%";
+}
+function ajustarHoja(){
+  const c = visor.getBoundingClientRect();
+  V.z = Math.min(c.width / HOJA_W, c.height / HOJA_H) * 0.94;
+  V.x = 0; V.y = 0;
+  encuadrada = true;
+  pintarVisor();
+}
+/* al acercar, el punto bajo el cursor se queda quieto */
+function zoomEn(nz, cx, cy){
+  nz = acotar(nz, 0.18, 5);
+  encuadrada = false;
+  V.x = cx - (cx - V.x) * (nz / V.z);
+  V.y = cy - (cy - V.y) * (nz / V.z);
+  V.z = nz;
+  pintarVisor();
+}
+function zoomCentro(f){
+  cartel.style.transition = "transform 320ms var(--ease-drawer)";
+  zoomEn(V.z * f, 0, 0);
+  setTimeout(() => { cartel.style.transition = ""; }, 340);
+}
+document.getElementById("zMas").addEventListener("click", () => zoomCentro(1.32));
+document.getElementById("zMenos").addEventListener("click", () => zoomCentro(1 / 1.32));
+document.getElementById("zAjuste").addEventListener("click", () => {
+  cartel.style.transition = "transform 420ms var(--ease-drawer)";
+  ajustarHoja();
+  setTimeout(() => { cartel.style.transition = ""; }, 440);
+});
+const btnPantalla = document.getElementById("zPantalla");
+btnPantalla.addEventListener("click", () => {
+  const grande = visor.classList.toggle("gigante");
+  btnPantalla.textContent = grande ? "Salir" : "Pantalla";
+  ajustarHoja();
+  requestAnimationFrame(ajustarHoja);
+});
+
+/* la rueda acerca sobre el cursor; el trackpad de dos dedos, igual */
+visor.addEventListener("wheel", e => {
+  e.preventDefault();
+  const c = visor.getBoundingClientRect();
+  const cx = e.clientX - c.left - c.width / 2;
+  const cy = e.clientY - c.top - c.height / 2;
+  const f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.012 : 0.0022));
+  zoomEn(V.z * f, cx, cy);
+}, { passive:false });
+
+/* arrastre: un dedo recorre la cartel */
+let dedo = null, dx0 = 0, dy0 = 0;
+visor.addEventListener("pointerdown", e => {
+  if (dedo !== null || e.target.closest(".mandos")) return;
+  dedo = e.pointerId;
+  visor.setPointerCapture(e.pointerId);
+  visor.classList.add("agarrando");
+  dx0 = e.clientX - V.x; dy0 = e.clientY - V.y;
+});
+visor.addEventListener("pointermove", e => {
+  if (e.pointerId !== dedo) return;
+  encuadrada = false;
+  V.x = e.clientX - dx0; V.y = e.clientY - dy0;
+  pintarVisor();
+});
+function soltarHoja(e){
+  if (e.pointerId !== dedo) return;
+  dedo = null;
+  visor.classList.remove("agarrando");
+}
+visor.addEventListener("pointerup", soltarHoja);
+visor.addEventListener("pointercancel", soltarHoja);
+
+/* doble clic: acerca ahí mismo; con la lámina ya cerca, vuelve a encuadre */
+visor.addEventListener("dblclick", e => {
+  if (e.target.closest(".mandos")) return;   /* dos clics seguidos en + no reencuadran */
+  const c = visor.getBoundingClientRect();
+  cartel.style.transition = "transform 380ms var(--ease-drawer)";
+  if (V.z > 1.1) ajustarHoja();
+  else zoomEn(1.6, e.clientX - c.left - c.width / 2, e.clientY - c.top - c.height / 2);
+  setTimeout(() => { cartel.style.transition = ""; }, 400);
+});
+
+/* teclado: + − 0, y Escape sale de pantalla completa antes que de la sala */
+addEventListener("keydown", e => {
+  if (salaViva !== salaAcuerdo || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === "+" || e.key === "="){ e.preventDefault(); zoomCentro(1.32); }
+  else if (e.key === "-"){ e.preventDefault(); zoomCentro(1 / 1.32); }
+  else if (e.key === "0"){ e.preventDefault(); ajustarHoja(); }
+  else if (e.key === "Escape" && visor.classList.contains("gigante")){
+    e.stopImmediatePropagation();
+    btnPantalla.click();
+  }
+}, true);
+
+addEventListener("resize", () => { if (salaViva === salaAcuerdo && encuadrada) ajustarHoja(); });
+
+
+/* ------------------------------------------------------------------
+   Sala 03 · Síntesis diagnóstica.
+   Manuscrito: el texto no está escrito todavía. Cada frase se escribe
+   sola —palabra a palabra— cuando llega a la altura de lectura, y la
+   mano del margen se corre hasta donde va escribiendo. Documento: lo
+   mismo, quieto y corrido, para leerlo de verdad.
+------------------------------------------------------------------ */
+const informe   = document.getElementById("informe");
+const mano      = document.getElementById("mano");
+const caida     = document.getElementById("caida");
+const modos     = [...salaSintesis.querySelectorAll(".version")];
+let tEscribe = 0, frasesLista = [];
+
+/* el título cae letra a letra; se arma acá para no ensuciar el marcado */
+(function armarCaida(){
+  const texto = caida.textContent.trim();
+  caida.textContent = "";
+  let i = 0;
+  texto.split(" ").forEach((palabra, p, todas) => {
+    const pal = document.createElement("span");
+    pal.className = "pal";
+    [...palabra].forEach(c => {
+      const let_ = document.createElement("span");
+      let_.className = "let";
+      let_.textContent = c;
+      let_.style.setProperty("--d", (140 + i * 44) + "ms");
+      i++;
+      pal.appendChild(let_);
+    });
+    caida.appendChild(pal);
+    if (p < todas.length - 1) caida.appendChild(document.createTextNode(" "));
+  });
+})();
+
+/* cada frase se parte en palabras: son los trazos de la escritura */
+function armarFrases(){
+  informe.querySelectorAll(".frase").forEach(f => {
+    if (f.dataset.lista) return;
+    const palabras = f.textContent.trim().split(/\s+/);
+    f.textContent = "";
+    palabras.forEach((w, i) => {
+      const sp = document.createElement("span");
+      sp.className = "w";
+      sp.textContent = w;
+      sp.style.setProperty("--wd", Math.min(i * 26, 900) + "ms");
+      f.appendChild(sp);
+      f.appendChild(document.createTextNode(" "));
+    });
+    f.dataset.lista = "1";
+  });
+}
+
+function seguirMano(frase){
+  mano.classList.add("viva", "escribiendo");
+  mano.style.top = Math.max(0, frase.offsetTop - 34) + "px";
+  clearTimeout(tEscribe);
+  tEscribe = setTimeout(() => mano.classList.remove("escribiendo"), 760);
+}
+
+/* Se escribe todo lo que ya pasó la línea de lectura. Recorrer la lista en
+   orden de documento —y no esperar a que cada frase asome— es lo que evita
+   el agujero clásico: saltar con el índice a la mitad del informe y dejar
+   media página en blanco para siempre. */
+function escribirHastaAqui(){
+  if (!informe.classList.contains("modo-manuscrito")) return;
+  const base   = informe.offsetTop;
+  const limite = salaSintesis.scrollTop + salaSintesis.clientHeight * 0.62 - base;
+  let ultima = null;
+  for (const f of frasesLista){
+    if (f.classList.contains("escrita")) continue;
+    if (f.offsetTop > limite) break;
+    f.classList.add("escrita");
+    ultima = f;
+  }
+  if (ultima) seguirMano(ultima);
+}
+
+function encenderEscritura(){
+  armarFrases();
+  frasesLista = [...informe.querySelectorAll(".frase")];
+  escribirHastaAqui();
+}
+salaSintesis.addEventListener("scroll", escribirHastaAqui, { passive:true });
+
+function verModo(i){
+  modos.forEach((b, j) => b.setAttribute("aria-selected", i === j ? "true" : "false"));
+  informe.classList.toggle("modo-manuscrito", i === 0);
+  informe.classList.toggle("modo-documento",  i === 1);
+  if (i === 1) mano.classList.remove("viva", "escribiendo");
+  else encenderEscritura();
+}
+modos.forEach((b, i) => b.addEventListener("click", () => verModo(i)));
+
+/* el índice lleva al apartado */
+document.getElementById("indiceSin").addEventListener("click", e => {
+  const b = e.target.closest("button[data-ap]");
+  if (!b) return;
+  const destino = document.getElementById("ap-sin-" + b.dataset.ap);
+  salaSintesis.scrollTo({ top:Math.max(0, destino.offsetTop - 70), behavior: RM.matches ? "auto" : "smooth" });
+});
+
+/* al entrar, la hoja vuelve a estar en blanco */
+function reiniciarSintesis(){
+  salaSintesis.scrollTop = 0;
+  mano.classList.remove("viva", "escribiendo");
+  informe.querySelectorAll(".frase").forEach(f => f.classList.remove("escrita"));
+  encenderEscritura();
+}
+
+const versiones = [...salaAcuerdo.querySelectorAll(".version")];
+const vistas    = versiones.map(v => document.getElementById(v.getAttribute("aria-controls")));
+versiones.forEach((v, i) => {
+  v.addEventListener("click", () => {
+    versiones.forEach((o, j) => {
+      o.setAttribute("aria-selected", i === j ? "true" : "false");
+      vistas[j].hidden = i !== j;
+    });
+    salaAcuerdo.scrollTo({ top:Math.max(0, vistas[i].offsetTop - 90), behavior: RM.matches ? "auto" : "smooth" });
+    if (i === 0){ ajustarHoja(); requestAnimationFrame(ajustarHoja); }
+  });
+});
+
+</script>
+</body>
+</html>

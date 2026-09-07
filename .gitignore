@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# respaldos versionados del trabajo local: no tienen por qué publicarse
+index.v*.backup.html
+bitacora-contenido.v*.backup.js
+
+# configuración local del entorno de desarrollo
+.claude/

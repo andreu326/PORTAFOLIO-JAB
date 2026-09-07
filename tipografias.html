@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Combos tipográficos — Portada TSL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,400..600,0..100,0..1;1,9..144,400..600,0..100,0..1&family=Space+Grotesk:wght@400;500&family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Archivo:wdth,wght@62.5..125,400..600&family=Libre+Caslon+Display&family=IBM+Plex+Mono:wght@400;500&family=Young+Serif&family=Work+Sans:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,400..700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Syne:wght@600;700&family=Lora:ital,wght@0,400;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400;500&family=Spectral:ital,wght@0,300;0,400;1,300&family=IBM+Plex+Sans+Condensed:wght@400;500&family=Brygada+1918:ital,wght@0,400;0,500;1,400&family=Karla:wght@400;500&family=Marcellus&family=Manrope:wght@400;500&family=Alegreya:ital,wght@0,400;0,500;1,400&family=Alegreya+Sans:wght@400;500&family=Literata:ital,opsz,wght@0,7..72,300;0,7..72,400;1,7..72,300&family=Barlow+Condensed:wght@400;500&family=Familjen+Grotesk:wght@400;500;600&family=Darker+Grotesque:wght@500;600;700&family=Unbounded:wght@400;500;600&family=Big+Shoulders+Display:wght@400;500;600&family=Epilogue:ital,wght@0,400;0,500;0,600;1,400&family=Petrona:ital,wght@0,400;0,500;1,400&family=Crimson+Pro:ital,wght@0,400;0,500;1,400&family=Faustina:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#fff;color:#141414;font-family:"Space Grotesk",system-ui,sans-serif}
+  header{padding:60px 7vw 0}
+  header h1{font:500 1rem/1.3 "Space Grotesk",sans-serif;margin:0 0 8px}
+  header p{margin:0 0 8px;font-size:.85rem;color:#6b6b6b;max-width:62ch;line-height:1.6}
+
+  .opt{padding:70px 7vw 78px;border-top:1px solid #e6e4e0;text-align:center}
+  .meta{display:flex;align-items:baseline;gap:14px;text-align:left;margin-bottom:44px;flex-wrap:wrap}
+  .num{font:500 .72rem/1 "Space Grotesk",sans-serif;letter-spacing:.1em;color:#b3aea6}
+  .pair{font:500 .95rem/1 "Space Grotesk",sans-serif}
+  .note{font:400 .8rem/1.55 "Space Grotesk",sans-serif;color:#6b6b6b;flex:1 1 340px;min-width:280px}
+
+  /* la portada real: mismo orden, mismos colores, misma jerarquía */
+  .eyebrow{font-size:.75rem;letter-spacing:.045em;color:#6b6b6b;margin:0 0 20px}
+  .title{font-size:clamp(2.4rem,6.2vw,4.6rem);line-height:1.02;margin:0 0 14px}
+  .firma{font-size:1.0625rem;margin:0 0 20px}
+  .firma b{font-weight:500}
+  .firma span{color:#6b6b6b;font-style:italic}
+  .lede{max-width:52ch;margin:0 auto 30px;color:#6b6b6b;font-size:1.0625rem;line-height:1.62}
+  .btn{display:inline-flex;align-items:center;gap:10px;background:#141414;color:#fff;
+       font-size:.9rem;font-weight:500;padding:15px 26px;border-radius:999px}
+
+  /* 01 — Fraunces + Space Grotesk (la puesta ahora) */
+  .c1 .title{font-family:"Fraunces",serif;font-weight:400;font-variation-settings:"opsz" 120,"SOFT" 24,"WONK" 1;letter-spacing:-.018em}
+  .c1 .title em{font-style:italic;font-variation-settings:"opsz" 120,"SOFT" 60,"WONK" 1}
+  .c1 .firma,.c1 .lede{font-family:"Fraunces",serif;font-variation-settings:"opsz" 16}
+  .c1 .eyebrow,.c1 .btn{font-family:"Space Grotesk",sans-serif;font-weight:500}
+
+  /* 02 — Bodoni Moda + Archivo */
+  .c2 .title{font-family:"Bodoni Moda",serif;font-weight:400;font-variation-settings:"opsz" 96;letter-spacing:-.005em}
+  .c2 .title em{font-style:italic}
+  .c2 .firma,.c2 .lede{font-family:"Bodoni Moda",serif;font-variation-settings:"opsz" 11}
+  .c2 .eyebrow,.c2 .btn{font-family:"Archivo",sans-serif;font-weight:500}
+  .c2 .eyebrow{text-transform:uppercase;letter-spacing:.09em;font-size:.7rem}
+
+  /* 03 — Libre Caslon Display + IBM Plex Mono */
+  .c3 .title{font-family:"Libre Caslon Display",serif;font-weight:400;letter-spacing:-.008em}
+  .c3 .title em{font-style:italic}
+  .c3 .firma,.c3 .lede{font-family:"Libre Caslon Display",serif}
+  .c3 .eyebrow,.c3 .btn{font-family:"IBM Plex Mono",monospace;font-weight:400}
+  .c3 .eyebrow{letter-spacing:.02em;font-size:.72rem}
+
+  /* 04 — Young Serif + Work Sans */
+  .c4 .title{font-family:"Young Serif",serif;font-weight:400;letter-spacing:-.022em;line-height:1.0}
+  .c4 .title em{font-style:normal;color:#8f8a80}
+  .c4 .firma,.c4 .lede{font-family:"Work Sans",sans-serif}
+  .c4 .eyebrow,.c4 .btn{font-family:"Work Sans",sans-serif;font-weight:500}
+
+  /* 05 — Bricolage Grotesque + Newsreader (jerarquía invertida) */
+  .c5 .title{font-family:"Bricolage Grotesque",sans-serif;font-weight:600;font-variation-settings:"opsz" 96;letter-spacing:-.035em;line-height:.98}
+  .c5 .title em{font-style:normal;font-weight:400}
+  .c5 .firma,.c5 .lede{font-family:"Newsreader",serif;font-variation-settings:"opsz" 16}
+  .c5 .eyebrow{font-family:"Newsreader",serif;letter-spacing:.01em;font-size:.9rem;font-style:italic}
+  .c5 .btn{font-family:"Bricolage Grotesque",sans-serif;font-weight:500}
+
+  /* 06 — Syne + Lora (jerarquía invertida, más experimental) */
+  .c6 .title{font-family:"Syne",sans-serif;font-weight:700;letter-spacing:-.03em;line-height:1.0}
+  .c6 .title em{font-style:normal;font-weight:600}
+  .c6 .firma,.c6 .lede{font-family:"Lora",serif}
+  .c6 .eyebrow{font-family:"Syne",sans-serif;font-weight:600;letter-spacing:.06em;font-size:.72rem;text-transform:uppercase}
+  .c6 .btn{font-family:"Syne",sans-serif;font-weight:600}
+
+  /* ---------- segunda tanda: más refinadas ---------- */
+  .divisor{padding:80px 7vw 10px;border-top:2px solid #141414}
+  .divisor h2{font:500 1rem/1.3 "Space Grotesk",sans-serif;margin:0 0 8px}
+  .divisor p{margin:0;font-size:.85rem;color:#6b6b6b;max-width:62ch;line-height:1.6}
+
+  /* 07 — Cormorant Garamond + Jost */
+  .c7 .title{font-family:"Cormorant Garamond",serif;font-weight:300;letter-spacing:-.005em;font-size:clamp(2.9rem,7.4vw,5.6rem);line-height:1.0}
+  .c7 .title em{font-style:italic;font-weight:300}
+  .c7 .firma,.c7 .lede{font-family:"Cormorant Garamond",serif;font-size:1.2rem;line-height:1.6}
+  .c7 .eyebrow,.c7 .btn{font-family:"Jost",sans-serif;font-weight:400}
+  .c7 .eyebrow{letter-spacing:.1em;text-transform:uppercase;font-size:.68rem}
+
+  /* 08 — Spectral + IBM Plex Sans Condensed */
+  .c8 .title{font-family:"Spectral",serif;font-weight:300;letter-spacing:-.014em;line-height:1.04}
+  .c8 .title em{font-style:italic;font-weight:300}
+  .c8 .firma,.c8 .lede{font-family:"Spectral",serif;font-weight:300}
+  .c8 .firma b{font-weight:400}
+  .c8 .eyebrow,.c8 .btn{font-family:"IBM Plex Sans Condensed",sans-serif;font-weight:500}
+  .c8 .eyebrow{letter-spacing:.055em;font-size:.78rem}
+
+  /* 09 — Brygada 1918 + Karla */
+  .c9 .title{font-family:"Brygada 1918",serif;font-weight:400;letter-spacing:-.012em;line-height:1.05}
+  .c9 .title em{font-style:italic}
+  .c9 .firma,.c9 .lede{font-family:"Brygada 1918",serif}
+  .c9 .eyebrow,.c9 .btn{font-family:"Karla",sans-serif;font-weight:500}
+  .c9 .eyebrow{letter-spacing:.04em;font-size:.75rem}
+
+  /* 10 — Marcellus + Manrope */
+  .c10 .title{font-family:"Marcellus",serif;font-weight:400;letter-spacing:.005em;line-height:1.06}
+  .c10 .title em{font-style:normal;color:#6b6b6b}
+  .c10 .firma,.c10 .lede{font-family:"Manrope",sans-serif}
+  .c10 .eyebrow,.c10 .btn{font-family:"Manrope",sans-serif;font-weight:500}
+  .c10 .eyebrow{letter-spacing:.05em;font-size:.74rem}
+
+  /* 11 — Alegreya + Alegreya Sans */
+  .c11 .title{font-family:"Alegreya",serif;font-weight:400;letter-spacing:-.014em;line-height:1.02}
+  .c11 .title em{font-style:italic}
+  .c11 .firma,.c11 .lede{font-family:"Alegreya",serif;font-size:1.1rem}
+  .c11 .eyebrow,.c11 .btn{font-family:"Alegreya Sans",sans-serif;font-weight:500}
+  .c11 .eyebrow{letter-spacing:.06em;font-size:.78rem}
+
+  /* 12 — Literata + Barlow Condensed */
+  .c12 .title{font-family:"Literata",serif;font-weight:300;font-variation-settings:"opsz" 72;letter-spacing:-.022em;line-height:1.0}
+  .c12 .title em{font-style:italic;font-weight:300}
+  .c12 .firma,.c12 .lede{font-family:"Literata",serif;font-weight:300;font-variation-settings:"opsz" 14}
+  .c12 .firma b{font-weight:400}
+  .c12 .eyebrow,.c12 .btn{font-family:"Barlow Condensed",sans-serif;font-weight:500}
+  .c12 .eyebrow{letter-spacing:.11em;text-transform:uppercase;font-size:.8rem}
+
+  /* ---------- tercera tanda: jerarquía invertida ---------- */
+
+  /* 13 — Familjen Grotesk + Spectral */
+  .c13 .title{font-family:"Familjen Grotesk",sans-serif;font-weight:600;letter-spacing:-.035em;line-height:.98}
+  .c13 .title em{font-style:normal;font-weight:400}
+  .c13 .firma,.c13 .lede{font-family:"Spectral",serif;font-weight:300}
+  .c13 .firma b{font-weight:400}
+  .c13 .eyebrow{font-family:"Spectral",serif;font-style:italic;font-size:.92rem;letter-spacing:0}
+  .c13 .btn{font-family:"Familjen Grotesk",sans-serif;font-weight:500}
+
+  /* 14 — Darker Grotesque + EB Garamond */
+  .c14 .title{font-family:"Darker Grotesque",sans-serif;font-weight:700;font-size:clamp(3.4rem,9.4vw,7rem);letter-spacing:-.03em;line-height:.86}
+  .c14 .title em{font-style:normal;font-weight:500}
+  .c14 .firma,.c14 .lede{font-family:"EB Garamond",serif}
+  .c14 .lede{font-size:1.15rem}
+  .c14 .eyebrow{font-family:"EB Garamond",serif;font-style:italic;font-size:.95rem;letter-spacing:0}
+  .c14 .btn{font-family:"Darker Grotesque",sans-serif;font-weight:600;font-size:1.05rem}
+
+  /* 15 — Unbounded + Petrona */
+  .c15 .title{font-family:"Unbounded",sans-serif;font-weight:400;font-size:clamp(1.9rem,4.6vw,3.4rem);letter-spacing:-.035em;line-height:1.14}
+  .c15 .title em{font-style:normal;font-weight:600}
+  .c15 .firma,.c15 .lede{font-family:"Petrona",serif}
+  .c15 .lede{font-size:1.12rem}
+  .c15 .eyebrow{font-family:"Petrona",serif;font-style:italic;font-size:.95rem;letter-spacing:0}
+  .c15 .btn{font-family:"Unbounded",sans-serif;font-weight:400;font-size:.8rem}
+
+  /* 16 — Big Shoulders Display + Crimson Pro */
+  .c16 .title{font-family:"Big Shoulders Display",sans-serif;font-weight:600;font-size:clamp(3.6rem,10vw,7.4rem);letter-spacing:-.005em;line-height:.9;text-transform:uppercase}
+  .c16 .title em{font-style:normal;font-weight:400}
+  .c16 .firma,.c16 .lede{font-family:"Crimson Pro",serif}
+  .c16 .lede{font-size:1.15rem}
+  .c16 .eyebrow{font-family:"Crimson Pro",serif;font-style:italic;font-size:.98rem;letter-spacing:0}
+  .c16 .btn{font-family:"Big Shoulders Display",sans-serif;font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:1rem}
+
+  /* 17 — Archivo Expanded + Faustina */
+  .c17 .title{font-family:"Archivo",sans-serif;font-weight:600;font-variation-settings:"wdth" 125;letter-spacing:-.03em;line-height:1.0;font-size:clamp(2.1rem,5.2vw,3.9rem)}
+  .c17 .title em{font-style:normal;font-weight:400;font-variation-settings:"wdth" 112}
+  .c17 .firma,.c17 .lede{font-family:"Faustina",serif}
+  .c17 .lede{font-size:1.12rem}
+  .c17 .eyebrow{font-family:"Faustina",serif;font-style:italic;font-size:.95rem;letter-spacing:0}
+  .c17 .btn{font-family:"Archivo",sans-serif;font-weight:500;font-variation-settings:"wdth" 100}
+
+  /* 18 — Epilogue + Literata */
+  .c18 .title{font-family:"Epilogue",sans-serif;font-weight:600;letter-spacing:-.042em;line-height:.96}
+  .c18 .title em{font-style:italic;font-weight:400}
+  .c18 .firma,.c18 .lede{font-family:"Literata",serif;font-weight:300;font-variation-settings:"opsz" 14}
+  .c18 .firma b{font-weight:400}
+  .c18 .eyebrow{font-family:"Literata",serif;font-weight:300;font-style:italic;font-size:.92rem;letter-spacing:0}
+  .c18 .btn{font-family:"Epilogue",sans-serif;font-weight:500}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dieciocho combos tipográficos para la portada</h1>
+  <p>Misma portada, mismos colores, misma jerarquía. Cada combo enfrenta dos fuentes de impronta opuesta, y ningún combo se parece al siguiente. En 05 y 06 la jerarquía se invierte: la sans lleva el título y la serif el texto.</p>
+</header>
+
+<section class="opt c1">
+  <div class="meta"><span class="num">01</span><span class="pair">Fraunces + Space Grotesk</span>
+  <span class="note">Serif deformada a propósito (ejes SOFT y WONK) contra una grotesca de dibujo técnico. Cálida arriba, seca abajo. Es lo que está puesto ahora.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c2">
+  <div class="meta"><span class="num">02</span><span class="pair">Bodoni Moda + Archivo</span>
+  <span class="note">Didone de altísimo contraste, casi de portada de revista, contra una grotesca de señalética y formularios. El choque es entre lujo y burocracia.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c3">
+  <div class="meta"><span class="num">03</span><span class="pair">Libre Caslon Display + IBM Plex Mono</span>
+  <span class="note">Caslon clásico contra monoespaciada. La mono le da olor a expediente, a ficha mecanografiada. El contraste más marcado de los seis.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c4">
+  <div class="meta"><span class="num">04</span><span class="pair">Young Serif + Work Sans</span>
+  <span class="note">Serif gruesa, terrosa, de remates pesados, contra una sans humanista muy tranquila. Sin itálica: el énfasis se hace con color. La más terrenal.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c5">
+  <div class="meta"><span class="num">05</span><span class="pair">Bricolage Grotesque + Newsreader</span>
+  <span class="note">Jerarquía dada vuelta: el título en una grotesca contemporánea de proporciones raras y el texto en serif de lectura. La bajada va en itálica serif, no en caja alta.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c6">
+  <div class="meta"><span class="num">06</span><span class="pair">Syne + Lora</span>
+  <span class="note">La más de galería de arte: Syne viene del diseño cultural europeo, con formas anchas y raras, y Lora la aterriza con un cuerpo serif clásico. La más arriesgada.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<div class="divisor">
+  <h2>Segunda tanda: más refinadas</h2>
+  <p>Mismo ejercicio, registro más bajo. Acá el contraste no viene de enfrentar dos fuentes ruidosas sino de trabajar pesos ligeros, ejes ópticos y sans discretas. Se leen más caras y envejecen mejor.</p>
+</div>
+
+<section class="opt c7">
+  <div class="meta"><span class="num">07</span><span class="pair">Cormorant Garamond + Jost</span>
+  <span class="note">Garalda de trazo finísimo en peso 300 y cuerpo grande, contra una geométrica de raíz Futura. Aire de invitación impresa. La más delicada de las doce.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c8">
+  <div class="meta"><span class="num">08</span><span class="pair">Spectral + IBM Plex Sans Condensed</span>
+  <span class="note">Spectral es de las pocas serif dibujadas específicamente para pantalla; en peso 300 y tamaño grande queda afilada. La condensada del eyebrow ordena sin gritar.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c9">
+  <div class="meta"><span class="num">09</span><span class="pair">Brygada 1918 + Karla</span>
+  <span class="note">Revival polaco de entreguerras, con una itálica que vale por sí sola. Karla aporta una irregularidad mínima que evita el acabado corporativo.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c10">
+  <div class="meta"><span class="num">10</span><span class="pair">Marcellus + Manrope</span>
+  <span class="note">Marcellus viene de la capital romana inscrita: es lo más cercano a un frontis universitario sin caer en solemnidad. Manrope la moderniza. Sin itálica, énfasis por gris.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c11">
+  <div class="meta"><span class="num">11</span><span class="pair">Alegreya + Alegreya Sans</span>
+  <span class="note">Superfamilia del argentino Huerta Tipográfica, premiada por su rendimiento en textos largos en español. Contraste por estructura, no por familia: la coherencia total.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c12">
+  <div class="meta"><span class="num">12</span><span class="pair">Literata + Barlow Condensed</span>
+  <span class="note">Literata en 300 con eje óptico alto: remates de cuña, muy nítida en display. La condensada en versalitas le da el registro de catálogo de museo.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<div class="divisor">
+  <h2>Tercera tanda: sans en el título, serif en el cuerpo</h2>
+  <p>La misma familia de 05 y 06. En las seis, la sans lleva el título y la bajada va en itálica serif, no en caja alta. Cambian la sans y, con ella, todo el carácter de la portada.</p>
+</div>
+
+<section class="opt c13">
+  <div class="meta"><span class="num">13</span><span class="pair">Familjen Grotesk + Spectral</span>
+  <span class="note">Grotesca sueca con detalles fuera de norma en la a, la g y la R. Es la prima cercana de Bricolage, pero más contenida. Spectral en 300 la equilibra.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c14">
+  <div class="meta"><span class="num">14</span><span class="pair">Darker Grotesque + EB Garamond</span>
+  <span class="note">Condensada altísima, casi de cartel de imprenta, puesta enorme y con interlineado apretado. Debajo, la garalda más clásica que existe. Contraste de proporción, no de estilo.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c15">
+  <div class="meta"><span class="num">15</span><span class="pair">Unbounded + Petrona</span>
+  <span class="note">Geométrica de formas cerradas y ancho parejo, del diseñador rumano Vasile. Se pone chica y compacta, no grande. La más de estudio de diseño de las dieciocho.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c16">
+  <div class="meta"><span class="num">16</span><span class="pair">Big Shoulders Display + Crimson Pro</span>
+  <span class="note">Señalética industrial de Chicago: condensada, en versales y a tamaño enorme. Crimson Pro debajo la humaniza. La más gráfica y la más brutal de todas.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c17">
+  <div class="meta"><span class="num">17</span><span class="pair">Archivo Expanded + Faustina</span>
+  <span class="note">Archivo con el eje de ancho llevado a 125: grotesca ensanchada, tono de revista de arquitectura. Faustina aporta calidez sin quitarle el filo.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+
+<section class="opt c18">
+  <div class="meta"><span class="num">18</span><span class="pair">Epilogue + Literata</span>
+  <span class="note">Grotesca variable con quiebres sutiles y una itálica verdadera, que acá lleva la palabra Intervención. Literata en 300 debajo. La más equilibrada de la tanda.</span></div>
+  <p class="eyebrow">Escuela de Trabajo Social · Pontificia Universidad Católica de Chile</p>
+  <p class="title">Portafolio Taller<br>de <em>Intervención</em></p>
+  <p class="firma"><b>Tomás Andreu</b> <span>· Estudiante de Trabajo Social</span></p>
+  <p class="lede">Registro del proceso de práctica: diagnóstico territorial, diseño e implementación de la intervención y evaluación de sus resultados.</p>
+  <span class="btn">Explorar el portafolio →</span>
+</section>
+</body>
+</html>
