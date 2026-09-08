@@ -2251,6 +2251,22 @@ mark.fluor.dos{
   line-height:1.6;
   color:rgba(255,255,255,.72);
 }
+.ficha-doc{
+  display:flex;
+  flex-wrap:wrap;
+  gap:clamp(16px,3vw,44px);
+  margin:clamp(24px,3.6vh,36px) 0 0;
+}
+.ficha-doc dt{
+  font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(255,255,255,.45);margin:0 0 6px;
+}
+.ficha-doc dd{margin:0;font-size:.86rem;line-height:1.4;color:rgba(255,255,255,.9)}
+.sin .enlace-word{
+  text-decoration:none;
+  gap:9px;
+}
+.sin .enlace-word:hover{color:var(--ink);border-color:rgba(20,18,15,.45)}
 .frontis .sello-borrador{
   position:absolute;
   right:clamp(18px,3vw,40px);
@@ -3039,22 +3055,30 @@ mark.fluor.dos{
     <div class="frontis">
       <p class="rot">Taller de Intervención · Revisión de literatura</p>
       <h2 class="caida" id="caida">Síntesis diagnóstica</h2>
-      <p class="bajada">Una revisión de literatura sobre trabajo comunitario, cuidados y desigualdad urbana, leída desde el proyecto en el que se inserta esta práctica.</p>
-      <span class="sello-borrador">borrador</span>
+      <p class="bajada">Revisión de literatura y delimitación del problema de intervención, desde el proyecto Fondo Local de Desarrollo Espacios para la Niñez, en Lo Espejo.</p>
+      <dl class="ficha-doc">
+        <div><dt>Estudiante</dt><dd>Tomás Andreu</dd></div>
+        <div><dt>Centro de práctica</dt><dd>Fundación Junto al Barrio</dd></div>
+        <div><dt>Fecha</dt><dd>7 de septiembre de 2026</dd></div>
+      </dl>
+      <span class="sello-borrador">versión final</span>
     </div>
 
     <div class="versiones" role="tablist" aria-label="Modos de lectura">
       <button class="version" type="button" role="tab" id="ver-man" aria-controls="modo-man" aria-selected="true"><b>A</b> Manuscrito</button>
       <button class="version" type="button" role="tab" id="ver-docu" aria-controls="modo-man" aria-selected="false"><b>B</b> Documento</button>
+      <a class="version enlace-word" href="sintesis-diagnostica.docx" download>Descargar .docx
+        <svg width="11" height="11" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v9M4.5 7.5L8 11l3.5-3.5M3 13.5h10"/></svg>
+      </a>
     </div>
 
     <ol class="indice-sin" id="indiceSin">
       <li><button type="button" data-ap="1"><span class="n">1</span><span class="t">Introducción</span><span class="p">Ir</span></button></li>
-      <li><button type="button" data-ap="2"><span class="n">2</span><span class="t">Fundación Junto al Barrio: presentación y líneas de trabajo</span><span class="p">Ir</span></button></li>
-      <li><button type="button" data-ap="3"><span class="n">3</span><span class="t">Mujeres, trabajo comunitario y cuidados</span><span class="p">Ir</span></button></li>
-      <li><button type="button" data-ap="4"><span class="n">4</span><span class="t">Desigualdad urbana y desarrollo de las niñeces</span><span class="p">Ir</span></button></li>
-      <li><button type="button" data-ap="5"><span class="n">5</span><span class="t">Modelos y enfoques existentes en la Fundación</span><span class="p">Ir</span></button></li>
-      <li><button type="button" data-ap="6"><span class="n">6</span><span class="t">Diagnóstico y conclusiones</span><span class="p">Ir</span></button></li>
+      <li><button type="button" data-ap="2"><span class="n">2</span><span class="t">Antecedentes y orientación territorial de Junto al Barrio</span><span class="p">Ir</span></button></li>
+      <li><button type="button" data-ap="3"><span class="n">3</span><span class="t">Estado actual de herramientas respecto al trabajo con NNA</span><span class="p">Ir</span></button></li>
+      <li><button type="button" data-ap="4"><span class="n">4</span><span class="t">Antecedentes sobre dirigencia comunitaria, niñez y cuidados</span><span class="p">Ir</span></button></li>
+      <li><button type="button" data-ap="5"><span class="n">5</span><span class="t">Delimitación del problema de intervención</span><span class="p">Ir</span></button></li>
+      <li><button type="button" data-ap="ref"><span class="n">*</span><span class="t">Referencias bibliográficas</span><span class="p">Ir</span></button></li>
     </ol>
 
     <div class="informe modo-manuscrito" id="informe">
@@ -3077,66 +3101,55 @@ mark.fluor.dos{
       <div class="aptdo" id="ap-sin-1">
         <span class="num">1</span>
         <h3>Introducción</h3>
-        <p class="nota-esq">Por qué se hace este diagnóstico, desde dónde se mira y qué pregunta intenta responder.</p>
-        <p><span class="frase">Reprehenderit tempore incididunt aliqua nostrud harum labore saepe culpa do veniam minus cumque magna. </span><span class="frase">Quis nihil et ea deserunt et tempore incididunt officia tempor duis deleniti. </span><span class="frase">Irure ex dolores pariatur ullamco sint rerum nostrud dolore et proident rerum impedit molestias assumenda. </span></p>
-        <p><span class="frase">Possimus fuga corrupti at pariatur laborum ad corrupti debitis deserunt placeat voluptatum aliqua ex voluptates cumque cillum deserunt. </span><span class="frase">Officiis cumque eiusmod enim molestias deserunt animi rerum possimus magna quis. </span><span class="frase">Repellendus dolore et quas placeat praesentium distinctio mollitia consectetur voluptas laborum eu aliquip. </span></p>
+        <p><span class="frase">Si pensáramos en el espacio donde confluyen la vida familiar, los vínculos con otras personas y las primeras experiencias fuera del hogar, aparecería el barrio. </span><span class="frase">Desde temprana edad forma parte del entorno cercano de niños, niñas y adolescentes (NNA) como un espacio donde se juega, se descubre el espacio público y se construyen las primeras pertenencias territoriales. </span><span class="frase">Sus condiciones materiales y sociales pueden ampliar o restringir oportunidades. </span><span class="frase">Los espacios públicos, la seguridad, los servicios y las relaciones comunitarias inciden en el desarrollo de las niñeces y en la vida de quienes las cuidan. </span><span class="frase">Su desarrollo no depende únicamente de la familia, sino de la organización social y material del territorio que habitan. </span></p>
+        <p><span class="frase">Esta síntesis diagnóstica se desarrolla en el Taller de Intervención de la Escuela de Trabajo Social de la Pontificia Universidad Católica de Chile y en la práctica realizada en Fundación Junto al Barrio. </span><span class="frase">Se sitúa en Vinculación Territorial y en el proyecto Fondo Local de Desarrollo Espacios para la Niñez, implementado en Lo Espejo con Fundación El Sauce. </span></p>
       </div>
 
       <div class="aptdo" id="ap-sin-2">
         <span class="num">2</span>
-        <h3>Fundación Junto al Barrio: presentación y líneas de trabajo</h3>
-        <p class="nota-esq">Quién es la institución, cómo entiende el trabajo territorial y en qué se traduce eso en su operación.</p>
-        <p><span class="frase">Et qui voluptatum consequat at tempore libero rerum ad cillum placeat cum blanditiis aute quo blanditiis. </span><span class="frase">Optio dolorum expedita anim reprehenderit minim nulla reprehenderit anim anim sit quibusdam pariatur iusto praesentium ipsum in cumque quidem excepturi. </span><span class="frase">Voluptates ut possimus libero tempore cum libero ullamco autem cum et. </span><span class="frase">Magna sunt quod esse nisi deserunt ut ullamco lorem reprehenderit exercitation harum. </span></p>
-        <p><span class="frase">Adipiscing aliqua sunt facilis reprehenderit vero mollitia harum repellendus ea aliquip quibusdam assumenda temporibus autem quas minim irure. </span><span class="frase">Deserunt iusto temporibus esse repudiandae consectetur proident fuga in adipiscing. </span><span class="frase">Corrupti quis accusamus repudiandae harum cillum dolorum deserunt necessitatibus similique deserunt occaecat est cum mollit non repudiandae debitis dolorum elit elit. </span><span class="frase">Blanditiis dolor accusamus occaecat mollitia placeat animi harum ad officia ullamco mollit dolor cupidatat officia proident autem lorem temporibus mollitia minim. </span></p>
-        <p><span class="frase">Ex nam non temporibus nulla minus culpa veniam tempore voluptas cum minim velit eu commodo elit reprehenderit assumenda in repellendus animi voluptate. </span><span class="frase">Consequat consectetur sit ullamco aute minus occaecat culpa elit vero culpa deleniti necessitatibus est provident accusamus cumque. </span><span class="frase">Consequat et laborum omnis repudiandae cumque necessitatibus consequat reprehenderit eveniet amet quod pariatur ipsum reprehenderit fugiat irure repellendus ex et provident repudiandae. </span><span class="frase">Autem laboris labore at sint ducimus eiusmod exercitation saepe facere elit dolore maxime provident saepe voluptates non. </span></p>
+        <h3>Antecedentes y orientación territorial de Junto al Barrio</h3>
+        <p><span class="frase">Junto al Barrio promueve el desarrollo barrial mediante la organización vecinal, la participación ciudadana y la colaboración entre actores comunitarios, públicos y privados (Fundación Junto al Barrio, 2025). </span><span class="frase">Sus antecedentes se remontan a 2002, cuando su fundador, Nicolás Cruz, comenzó a trabajar con organizaciones de la población Los Nogales. </span><span class="frase">La experiencia se formalizó entre 2009 y 2010. </span><span class="frase">Tras el terremoto de 2010 participó en la reconstrucción psicosocial y recuperación del tejido comunitario, ampliando luego su presencia territorial (Fundación Junto al Barrio, s. f.). </span></p>
+        <p><span class="frase">En más de quince años ha desarrollado proyectos de recuperación participativa de espacios públicos, infraestructura comunitaria, formación de liderazgos y articulación entre instituciones y comunidades. </span><span class="frase">Actualmente trabaja en Espacio Público e Infraestructura Comunitaria, Vinculación Territorial y Proyectos de Innovación (Fundación Junto al Barrio, 2025). </span><span class="frase">Estas líneas se sustentan en el modelo «Desde el Barrio», que reconoce capacidades, conocimientos e identidades comunitarias y diseña las intervenciones desde las personas. </span></p>
       </div>
 
       <div class="aptdo" id="ap-sin-3">
         <span class="num">3</span>
-        <h3>Mujeres, trabajo comunitario y cuidados</h3>
-        <p class="nota-esq">Datos sobre la dedicación de mujeres al trabajo comunitario y estadísticas sobre la distribución de los cuidados.</p>
-        <p><span class="frase">Ducimus facere eveniet temporibus saepe at recusandae accusamus non placeat aute optio ea libero maxime molestias aliqua est impedit aliqua. </span><span class="frase">Quos ea voluptate harum irure vero aute assumenda officia nostrud tempore quibusdam. </span><span class="frase">Deserunt esse quo voluptates soluta officia cumque cupidatat dolorum excepturi quis. </span><span class="frase">Harum amet officia omnis quod amet distinctio similique repudiandae atque voluptates dolore nisi mollit ullamco minim iusto dignissimos eiusmod pariatur. </span></p>
-        <p><span class="frase">Consequat nihil accusamus soluta reprehenderit voluptates debitis provident veniam blanditiis labore pariatur nihil. </span><span class="frase">Odio amet veniam accusamus minim officia magna iusto ea possimus. </span><span class="frase">Officia optio odio consequat tempor est nisi esse iusto. </span><span class="frase">Pariatur non quas dolores proident deleniti placeat necessitatibus nulla. </span></p>
-        <p><span class="frase">Mollitia amet vero do sit amet saepe sint voluptates repellendus laborum placeat laboris. </span><span class="frase">Quo debitis libero saepe dolores qui mollit deserunt cupidatat aute soluta mollitia ut consequat sit aliqua eos quo esse. </span><span class="frase">Minim expedita saepe praesentium laborum atque tempor omnis excepteur. </span><span class="frase">Odio placeat lorem iusto harum similique occaecati laborum sed quas qui. </span></p>
+        <h3>Estado actual de herramientas respecto al trabajo con NNA</h3>
+        <p><span class="frase">La revisión de veinticinco programas desarrollados entre 2020 y 2026 muestra que la fundación no cuenta con un enfoque institucional de niñez ni formación específica para trabajar con NNA. </span><span class="frase">Su oferta aborda gestión democrática, transparencia, administración financiera, formulación de proyectos, redes, participación ciudadana, alfabetización digital, emprendimiento, educación financiera y género. </span><span class="frase">La única segmentación etaria corresponde al Programa SOMOS, dirigido a jóvenes de 18 a 30 años («Caja de herramientas», documento interno). </span></p>
+        <p><span class="frase">Los contenidos más próximos a la población infantil y juvenil se formulan desde las organizaciones que intervienen en el territorio, pero no desde un marco técnico de niñez con estándares de derechos, protección y participación. </span><span class="frase">Tampoco se identifican lineamientos sobre parentalidad, crianza, primera infancia y buen trato, ni protocolos transversales de resguardo. </span></p>
       </div>
 
       <div class="aptdo" id="ap-sin-4">
         <span class="num">4</span>
-        <h3>Desigualdad urbana y desarrollo de las niñeces</h3>
-        <p class="nota-esq">Estadísticas sobre cómo la estructura de la desigualdad urbana condiciona el desarrollo de niños, niñas y adolescentes.</p>
-        <p><span class="frase">Pariatur lorem culpa expedita minim repellendus blanditiis necessitatibus non at saepe ipsum quis iusto. </span><span class="frase">Veniam irure cum eiusmod libero consectetur corrupti quos anim minim voluptate nam provident debitis reprehenderit praesentium in tempor voluptates impedit saepe aute. </span><span class="frase">Saepe amet mollit minim elit eiusmod duis fuga ullamco facilis facere incididunt amet laborum officiis iusto lorem. </span><span class="frase">Magna necessitatibus quis dolore repellendus vero enim iusto id proident anim omnis debitis expedita enim temporibus. </span></p>
-        <p><span class="frase">Voluptatum tempor cupidatat enim in similique eos quos duis sit autem et quibusdam odio exercitation qui officiis deleniti repudiandae. </span><span class="frase">Voluptas assumenda assumenda ex non quas minim repellendus amet deleniti omnis enim saepe. </span><span class="frase">Odio nam sunt sunt enim quis irure iusto fuga consequat eveniet blanditiis nisi harum anim rerum. </span><span class="frase">Libero adipiscing velit lorem officiis facere soluta quos irure optio mollitia facilis molestias ex similique lorem. </span></p>
-        <p><span class="frase">Officia tempore ex cupidatat sit deleniti vero rerum dolore libero nam enim fuga impedit. </span><span class="frase">Ducimus incididunt blanditiis ullamco ut voluptatum reprehenderit at odio minus eveniet molestias sint rerum impedit elit cum proident ad incididunt eligendi. </span><span class="frase">Aute voluptatum quibusdam incididunt commodo eu dolor optio deserunt praesentium corrupti eos accusamus soluta est quos. </span><span class="frase">Libero ex cillum esse enim sunt necessitatibus rerum officia facere culpa facere impedit aute occaecat laborum. </span></p>
+        <h3>Antecedentes sobre dirigencia comunitaria, niñez y cuidados</h3>
+        <p><span class="frase">Esta brecha cobra relevancia ante las características de las comunidades vinculadas a la fundación. </span><span class="frase">La Encuesta Comunidades 2026 señala que el 82 % de las personas dirigentes consultadas son mujeres, el 46,3 % de las organizaciones trabaja con población infantil y juvenil y el 51,7 % desarrolla acompañamiento emocional o cuidados directos (Fundación Junto al Barrio, 2026, pp. 2–5). </span><span class="frase">La niñez ya está presente en una parte significativa del trabajo comunitario acompañado por la fundación. </span></p>
+        <p><span class="frase">Estos datos deben comprenderse desde la feminización de los cuidados. </span><span class="frase">En Chile, las mujeres destinan diariamente 4 horas y 47 minutos al trabajo doméstico y de cuidados no remunerado, frente a 2 horas y 52 minutos de los hombres (Instituto Nacional de Estadísticas [INE], 2025). </span><span class="frase">Muchas dirigentas articulan responsabilidades organizacionales y de crianza, realidad que debe reconocerse sin producir nuevas sobrecargas. </span></p>
+        <p><span class="frase">La crianza posee además una dimensión territorial. </span><span class="frase">La vivienda, la seguridad, los espacios públicos y las redes vecinales pueden facilitar o restringir los recursos materiales, emocionales y temporales disponibles para criar. </span><span class="frase">En barrios vulnerables, la precariedad y la inseguridad reducen el juego, la movilidad y la autonomía de NNA. </span><span class="frase">A la vez, la organización comunitaria puede apoyar a quienes cuidan y facilitar espacios de encuentro (Rasse et al., 2021, pp. 38–41). </span><span class="frase">La crianza, entonces, involucra a las familias, el Estado, la sociedad civil y las comunidades. </span></p>
       </div>
 
       <div class="aptdo" id="ap-sin-5">
         <span class="num">5</span>
-        <h3>Modelos y enfoques existentes en la Fundación</h3>
-        <p class="nota-esq">Herramientas de gestión comunitaria, cartera de proyectos y el lineamiento institucional donde esta visión podría enlazarse.</p>
-        <p><span class="frase">Fugiat deserunt quis excepturi est quidem accusamus non consectetur eligendi. </span><span class="frase">Eligendi sunt facilis dignissimos officia et rerum blanditiis fuga commodo necessitatibus qui quis dignissimos at. </span><span class="frase">Cum placeat quo quas consectetur commodo sed nihil repellendus officiis lorem aliqua libero assumenda placeat. </span><span class="frase">Laboris deserunt voluptate reprehenderit recusandae laboris omnis minim eiusmod lorem commodo anim. </span></p>
-        <p><span class="frase">Do quos commodo vero minus nisi exercitation aliqua corrupti occaecat nam accusamus deserunt lorem dolor quos omnis blanditiis. </span><span class="frase">Laborum repellendus id at elit eligendi dolores labore consectetur occaecat rerum cumque ad eos. </span><span class="frase">Nihil quidem mollit debitis sed officia cumque fuga tempore cupidatat ipsum deleniti. </span><span class="frase">Saepe magna proident debitis non quas occaecat anim assumenda officia iusto atque laboris debitis excepteur deserunt quibusdam optio labore in. </span></p>
-        <p><span class="frase">Ut culpa adipiscing irure optio ut et excepteur libero facere molestias nisi ad cillum similique. </span><span class="frase">Excepteur assumenda sed quas facilis rerum similique maxime eu laboris lorem ad. </span><span class="frase">Ad animi cumque ea sunt expedita dolorum quas quo veniam incididunt repellendus cupidatat. </span><span class="frase">Placeat occaecat occaecati harum repellendus elit eligendi at soluta eiusmod facilis sed voluptas dolore. </span></p>
-      </div>
-
-      <div class="aptdo" id="ap-sin-6">
-        <span class="num">6</span>
-        <h3>Diagnóstico y conclusiones</h3>
-        <p class="nota-esq">La lectura propia a partir de la revisión de literatura: qué se concluye y qué queda abierto.</p>
-        <p><span class="frase">Et eos occaecat dolore officia fuga dignissimos culpa tempor iusto excepturi ducimus corrupti lorem dolore adipiscing anim laboris repellendus assumenda distinctio. </span><span class="frase">Vero quo debitis consequat rerum pariatur dolor quos reprehenderit id provident excepturi omnis fuga ad voluptates cupidatat libero velit at nobis. </span><span class="frase">Sed autem provident esse impedit ullamco aliqua iusto minim sunt. </span><span class="frase">Cumque rerum placeat fugiat anim duis optio omnis id ea. </span></p>
-        <p><span class="frase">Atque atque blanditiis odio rerum eos accusamus cupidatat quod at excepteur laborum id voluptate praesentium sint provident dolore tempore vero laborum. </span><span class="frase">Anim exercitation voluptas do ullamco ipsum repellendus anim placeat rerum eiusmod atque anim ex incididunt sint occaecat. </span><span class="frase">Rerum voluptates nulla placeat accusamus ipsum laboris animi qui do. </span><span class="frase">Deserunt irure tempor proident eos do proident dolor provident nobis rerum excepteur quas enim. </span></p>
-        <p><span class="frase">Sed debitis autem dolore nobis exercitation tempore voluptate quis esse tempore dignissimos. </span><span class="frase">Praesentium dolores optio ut quas dolorum optio optio amet harum cupidatat libero soluta proident ipsum. </span><span class="frase">Velit nihil aliquip quis soluta harum omnis esse consequat sit ut irure tempore veniam quidem. </span><span class="frase">Saepe eu in animi praesentium esse recusandae eu magna laboris distinctio officiis cupidatat quos commodo tempor autem molestias ut nam. </span></p>
+        <h3>Delimitación del problema de intervención</h3>
+        <p><span class="frase">El diagnóstico no implica que todos los programas deban convertirse en intervenciones de niñez. </span><span class="frase">Sin embargo, NNA integran las comunidades aun cuando no sean participantes formales. </span><span class="frase">Una actividad organizacional puede recibir a una dirigenta acompañada por una persona menor de edad; la organización del espacio puede facilitar o impedir la participación de ambos. </span><span class="frase">Un entorno seguro y acogedor posibilita la asistencia adulta y abre oportunidades de aproximación a la vida comunitaria. </span></p>
+        <p><span class="frase">UNICEF propone que la participación infantil se sostenga en enfoques de derechos, género, interculturalidad, inclusión y curso de vida, junto con condiciones institucionales permanentes (UNICEF, 2022, pp. 13–21). </span><span class="frase">La Defensoría de la Niñez agrega información, voluntariedad, seguridad, inclusión, responsabilidad y capacitación adulta (Defensoría de la Niñez, 2020, pp. 12–13). </span></p>
+        <p><span class="frase">Se requieren dos niveles institucionales. </span><span class="frase">El primero es un estándar transversal sensible a la niñez, la crianza y los cuidados para las actividades comunitarias generales. </span><span class="frase">El segundo se activa cuando un proyecto incorpora directamente a NNA o afecta sus experiencias y espacios. </span><span class="frase">Este nivel exige equipos capacitados, participación incidente, protección, asentimiento, consentimiento y devolución de resultados. </span></p>
+        <p><span class="frase">En consecuencia, el problema de intervención es la insuficiente preparación institucional de Junto al Barrio para integrar una perspectiva sensible a la niñez, la crianza y los cuidados, y activar un enfoque especializado de derechos cuando sea pertinente. </span><span class="frase">No se busca infantilizar su oferta, sino establecer capacidades y lineamientos para reconocer a NNA, remover barreras para su inclusión y abrir oportunidades de participación comunitaria, en coherencia con el modelo «Desde el Barrio». </span></p>
       </div>
 
       <div class="aptdo" id="ap-sin-ref">
         <span class="num">*</span>
-        <h3>Referencias</h3>
-        <p class="nota-esq">Norma APA, 7.ª edición: orden alfabético por apellido y sangría francesa. Acá van las fuentes de la revisión de literatura; abajo quedan las institucionales que ya se citan en el portafolio.</p>
+        <h3>Referencias bibliográficas</h3>
         <ul class="referencias">
-          <li>Fundación Junto al Barrio. (2025). <em>Reporte anual Junto al Barrio 2025</em>.</li>
+          <li>Defensoría de la Niñez. (2020). <em>Propuesta metodológica para la participación efectiva de niños, niñas y adolescentes</em>. <a href="https://www.defensorianinez.cl/wp-content/uploads/2019/12/Documento-Participaci%C3%B3n-de-NNA-08-01-2020.pdf" target="_blank" rel="noopener">https://www.defensorianinez.cl/wp-content/uploads/2019/12/Documento-Participaci%C3%B3n-de-NNA-08-01-2020.pdf</a></li>
+          <li>Entidad de las Naciones Unidas para la Igualdad de Género y el Empoderamiento de las Mujeres, Comisión Económica para América Latina y el Caribe, y Instituto Nacional de Estadísticas de Chile. (2025). <em>La Agenda 2030 para el Desarrollo Sostenible y la Agenda Regional de Género en América Latina y el Caribe: Indicadores de género de Chile a 2024</em> (LC/TS.2025/60/Rev.1). Comisión Económica para América Latina y el Caribe. <a href="https://www.ine.gob.cl/docs/default-source/area-internacional/ods/2025/indicadores-de-g%C3%A9nero-de-chile.pdf" target="_blank" rel="noopener">https://www.ine.gob.cl/docs/default-source/area-internacional/ods/2025/indicadores-de-g%C3%A9nero-de-chile.pdf</a></li>
+          <li>Fondo de las Naciones Unidas para la Infancia. (2022). <em>Guía metodológica para garantizar mecanismos y procesos de levantamiento de opinión y participación efectiva de niños, niñas y adolescentes</em>. <a href="https://www.unicef.org/chile/media/7051/file/metodologia.pdf" target="_blank" rel="noopener">https://www.unicef.org/chile/media/7051/file/metodologia.pdf</a></li>
+          <li>Fundación Junto al Barrio. (s. f.-a). <em>Caja de herramientas</em> [Documento interno no publicado].</li>
+          <li>Fundación Junto al Barrio. (s. f.-b). <em>Fundación Junto al Barrio</em>. Recuperado el 7 de septiembre de 2026, de <a href="https://www.juntoalbarrio.cl/" target="_blank" rel="noopener">https://www.juntoalbarrio.cl/</a></li>
+          <li>Fundación Junto al Barrio. (2025). <em>Reporte anual Junto al Barrio 2025</em>. <a href="https://www.juntoalbarrio.cl/wp-content/uploads/2026/04/reporte-JuntoalBarrio-2025.pdf" target="_blank" rel="noopener">https://www.juntoalbarrio.cl/wp-content/uploads/2026/04/reporte-JuntoalBarrio-2025.pdf</a></li>
+          <li>Fundación Junto al Barrio. (2026). <em>Encuesta Comunidades 2026</em>. <a href="https://www.juntoalbarrio.cl/wp-content/uploads/2026/08/encuesta-comunidades-4.pdf" target="_blank" rel="noopener">https://www.juntoalbarrio.cl/wp-content/uploads/2026/08/encuesta-comunidades-4.pdf</a></li>
+          <li>Rasse, A., Fuentes, L., Grau, O., Bustamante, W., Simon, F., Álvarez, M., Ríos, R., Rivera, M. y Zegers, F. (2021). <em>Habitabilidad e infancia en barrios vulnerables: Factores de riesgo y protección</em>. Centro de Desarrollo Urbano Sustentable. <a href="https://www.researchgate.net/publication/384898147_Habitabilidad_e_Infancia_en_Barrios_Vulnerables_Factores_de_Riesgo_y_Proteccion" target="_blank" rel="noopener">https://www.researchgate.net/publication/384898147_Habitabilidad_e_Infancia_en_Barrios_Vulnerables_Factores_de_Riesgo_y_Proteccion</a></li>
         </ul>
       </div>
-
-      <p class="pie-obra">Texto de relleno: el contenido definitivo se escribe sobre esta misma estructura. Los títulos y las bajadas de los seis apartados sí son los que van.</p>
     </div>
   </div>
 </section>
